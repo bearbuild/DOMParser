@@ -1,0 +1,11 @@
+{
+  "name": "domparser-bench",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xmldom/xmldom": "latest",
+    "happy-dom": "latest",
+    "jsdom": "latest",
+    "linkedom": "latest"
+  }
+}

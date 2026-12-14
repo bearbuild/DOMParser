@@ -63,6 +63,8 @@ const harness = g as unknown as {
   done(): void;
   setup(options: object): void;
 };
+// Without this the shell environment completes after the first synchronous test.
+harness.setup({ explicit_done: true });
 const SUBTEST = ["PASS", "FAIL", "TIMEOUT", "NOTRUN", "PRECONDITION_FAILED"] as const;
 const HARNESS = ["OK", "ERROR", "TIMEOUT", "PRECONDITION_FAILED"];
 harness.add_completion_callback((tests, status) => {
