@@ -6,6 +6,7 @@
 
 import native from "../native/binding.cjs";
 import type { Node } from "./node.ts";
+import type { Range } from "./range.ts";
 
 export const N = native;
 
@@ -43,8 +44,8 @@ export class DocState {
   isHtml: boolean;
   contentType: string;
   url = "about:blank";
-  /** Live ranges and node iterators to keep in step with mutations. */
-  ranges: Set<WeakRef<object>> | null = null;
+  /** Live ranges and node iterators to keep in step with mutations. Null while there are none. */
+  ranges: Set<WeakRef<Range>> | null = null;
   iterators: Set<WeakRef<object>> | null = null;
 
   constructor(idx: number, isHtml: boolean, contentType: string) {
