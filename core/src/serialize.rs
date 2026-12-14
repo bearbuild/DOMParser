@@ -266,8 +266,7 @@ fn open_element(doc: &Doc, node: u32, inherited: Atom, map: &mut PrefixMap, pref
     let mut inherited_ns = inherited;
     let ns = q.ns;
     if inherited_ns == ns {
-        // An explicit xmlns="" on an element in no namespace is kept as written.
-        if local_default.is_some_and(|d| d != 0 || ns != 0) {
+        if local_default.is_some() {
             ignore_ns_def = true;
         }
         if ns == NS_XML {

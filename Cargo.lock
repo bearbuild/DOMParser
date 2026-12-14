@@ -86,12 +86,19 @@ dependencies = [
 name = "domparser"
 version = "0.1.0"
 dependencies = [
- "cssparser",
- "html5ever",
- "markup5ever",
+ "domparser-core",
  "napi",
  "napi-build",
  "napi-derive",
+]
+
+[[package]]
+name = "domparser-core"
+version = "0.1.0"
+dependencies = [
+ "cssparser",
+ "html5ever",
+ "markup5ever",
  "precomputed-hash",
  "rustc-hash",
  "selectors",

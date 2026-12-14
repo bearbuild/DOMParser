@@ -2,42 +2,121 @@
 //! DOM semantics (validation, exceptions, live collections) live in the JavaScript layer,
 //! which reads tree structure straight from the shared node chunks.
 
-use crate::atoms::{self, Atom};
-use crate::dom::{self, Doc};
-use crate::{html, select, serialize, xml, xpath};
+use domparser_core::atoms::{self, Atom};
+use domparser_core::dom::{self, Doc};
+use domparser_core::{html, select, serialize, xml, xpath};
 use napi::bindgen_prelude::*;
+use napi::{sys, JsValue};
 use napi_derive::napi;
 use std::cell::RefCell;
 
-thread_local! {
-    static DOCS: RefCell<Vec<Option<Box<Doc>>>> = const { RefCell::new(Vec::new()) };
-    static FREE: RefCell<Vec<u32>> = const { RefCell::new(Vec::new()) };
+/// One registered document. `owner` is a weak reference to the JavaScript object every
+/// wrapper of the document holds on to: once it is collected nothing can reach the document.
+struct Slot {
+    doc: Option<Box<Doc>>,
+    /// Bumped each time the slot is freed, so a late finalizer cannot free its next tenant.
+    generation: u32,
+    owner: sys::napi_ref,
+    /// Native bytes reported to the JavaScript garbage collector for this document.
+    reported: i64,
 }
 
-fn register(doc: Doc) -> u32 {
-    let doc = Some(Box::new(doc));
-    if let Some(i) = FREE.with(|f| f.borrow_mut().pop()) {
-        DOCS.with(|d| d.borrow_mut()[i as usize] = doc);
-        return i;
+#[derive(Default)]
+struct Registry {
+    slots: Vec<Slot>,
+    free: Vec<u32>,
+    live: usize,
+    /// Live documents left by the last sweep, and bytes registered since.
+    live_after_sweep: usize,
+    bytes_since_sweep: i64,
+}
+
+thread_local! {
+    static REGISTRY: RefCell<Registry> = RefCell::new(Registry::default());
+}
+
+const SWEEP_BYTES: i64 = 32 << 20;
+
+impl Registry {
+    fn release(&mut self, env: &Env, i: usize) {
+        let slot = &mut self.slots[i];
+        if slot.doc.take().is_none() {
+            return;
+        }
+        slot.generation = slot.generation.wrapping_add(1);
+        if !slot.owner.is_null() {
+            // SAFETY: the reference was created by `bind_owner` in this environment.
+            unsafe { sys::napi_delete_reference(env.raw(), slot.owner) };
+            slot.owner = std::ptr::null_mut();
+        }
+        let _ = env.adjust_external_memory(-slot.reported);
+        slot.reported = 0;
+        self.free.push(i as u32);
+        self.live -= 1;
     }
-    DOCS.with(|d| {
-        let mut d = d.borrow_mut();
-        d.push(doc);
-        d.len() as u32 - 1
+
+    /// Frees every document whose owner has been collected. Finalizers only run between
+    /// event-loop turns; this is what reclaims documents inside a synchronous loop.
+    fn sweep(&mut self, env: &Env) {
+        for i in 0..self.slots.len() {
+            let slot = &self.slots[i];
+            if slot.doc.is_none() || slot.owner.is_null() {
+                continue;
+            }
+            let mut value = std::ptr::null_mut();
+            // SAFETY: `owner` is a live reference in this environment.
+            let status = unsafe { sys::napi_get_reference_value(env.raw(), slot.owner, &mut value) };
+            if status == sys::Status::napi_ok && value.is_null() {
+                self.release(env, i);
+            }
+        }
+        self.live_after_sweep = self.live;
+        self.bytes_since_sweep = 0;
+    }
+}
+
+/// A rough count of the native bytes a document holds, to tell the garbage collector about.
+fn footprint(doc: &Doc) -> i64 {
+    doc.node_count() as i64 * 96
+}
+
+fn register(env: &Env, doc: Doc) -> u32 {
+    REGISTRY.with(|r| {
+        let mut r = r.borrow_mut();
+        if r.live >= 2 * r.live_after_sweep.max(8) || r.bytes_since_sweep >= SWEEP_BYTES {
+            r.sweep(env);
+        }
+        let reported = footprint(&doc);
+        let _ = env.adjust_external_memory(reported);
+        r.bytes_since_sweep += reported;
+        r.live += 1;
+        let doc = Some(Box::new(doc));
+        match r.free.pop() {
+            Some(i) => {
+                let slot = &mut r.slots[i as usize];
+                slot.doc = doc;
+                slot.reported = reported;
+                i
+            }
+            None => {
+                r.slots.push(Slot { doc, generation: 0, owner: std::ptr::null_mut(), reported });
+                r.slots.len() as u32 - 1
+            }
+        }
     })
 }
 
 pub(crate) fn with<R>(d: u32, f: impl FnOnce(&mut Doc) -> R) -> R {
-    DOCS.with(|docs| f(docs.borrow_mut()[d as usize].as_mut().expect("document was freed")))
+    REGISTRY.with(|r| f(r.borrow_mut().slots[d as usize].doc.as_mut().expect("document was freed")))
 }
 
 /// Runs `f` with two distinct documents.
 fn with2<R>(a: u32, b: u32, f: impl FnOnce(&mut Doc, &mut Doc) -> R) -> R {
     assert_ne!(a, b);
-    let mut first = DOCS.with(|docs| docs.borrow_mut()[a as usize].take().expect("document was freed"));
-    let r = with(b, |second| f(&mut first, second));
-    DOCS.with(|docs| docs.borrow_mut()[a as usize] = Some(first));
-    r
+    let mut first = REGISTRY.with(|r| r.borrow_mut().slots[a as usize].doc.take().expect("document was freed"));
+    let result = with(b, |second| f(&mut first, second));
+    REGISTRY.with(|r| r.borrow_mut().slots[a as usize].doc = Some(first));
+    result
 }
 
 #[napi(object)]
@@ -56,32 +135,54 @@ impl From<xml::ParseError> for XmlParseError {
 // ---- documents ----
 
 #[napi]
-pub fn parse_xml(input: String) -> Either<u32, XmlParseError> {
+pub fn parse_xml(env: Env, input: String) -> Either<u32, XmlParseError> {
     match xml::parse_document(&input) {
-        Ok(doc) => Either::A(register(doc)),
+        Ok(doc) => Either::A(register(&env, doc)),
         Err(e) => Either::B(e.into()),
     }
 }
 
 #[napi]
-pub fn parse_html(input: String) -> u32 {
-    register(html::parse(&input))
+pub fn parse_html(env: Env, input: String) -> u32 {
+    register(&env, html::parse(&input))
 }
 
 #[napi]
-pub fn create_document(is_html: bool) -> u32 {
-    register(Doc::new(is_html))
+pub fn create_document(env: Env, is_html: bool) -> u32 {
+    register(&env, Doc::new(is_html))
 }
 
+/// Ties the document's lifetime to `owner`, held weakly. Returns the slot's generation, which
+/// `free_document` takes back.
 #[napi]
-pub fn free_document(d: u32) {
-    DOCS.with(|docs| docs.borrow_mut()[d as usize] = None);
-    FREE.with(|f| f.borrow_mut().push(d));
+pub fn bind_owner(env: Env, d: u32, owner: Object) -> u32 {
+    REGISTRY.with(|r| {
+        let mut r = r.borrow_mut();
+        let slot = &mut r.slots[d as usize];
+        let mut reference = std::ptr::null_mut();
+        // SAFETY: `owner` is a live object in this environment. A count of 0 makes the reference weak.
+        let status = unsafe { sys::napi_create_reference(env.raw(), owner.raw(), 0, &mut reference) };
+        if status == sys::Status::napi_ok {
+            slot.owner = reference;
+        }
+        slot.generation
+    })
+}
+
+/// Frees document `d` if the slot still holds the document `generation` was issued for.
+#[napi]
+pub fn free_document(env: Env, d: u32, generation: u32) {
+    REGISTRY.with(|r| {
+        let mut r = r.borrow_mut();
+        if r.slots[d as usize].generation == generation {
+            r.release(&env, d as usize);
+        }
+    })
 }
 
 #[napi]
 pub fn live_documents() -> u32 {
-    DOCS.with(|docs| docs.borrow().iter().filter(|d| d.is_some()).count() as u32)
+    REGISTRY.with(|r| r.borrow().live as u32)
 }
 
 /// Chunk `k` of the document's node records as a view of native memory, or null past the end.
@@ -144,12 +245,12 @@ pub fn create_element(d: u32, q: u32) -> u32 {
 
 #[napi]
 pub fn create_text(d: u32, kind: u32, data: String) -> u32 {
-    with(d, |doc| doc.create_text(kind, data))
+    with(d, |doc| doc.create_text(kind, &data))
 }
 
 #[napi]
 pub fn create_pi(d: u32, target: String, data: String) -> u32 {
-    with(d, |doc| doc.create_pi(atoms::intern(&target), data))
+    with(d, |doc| doc.create_pi(atoms::intern(&target), &data))
 }
 
 #[napi]
@@ -249,12 +350,12 @@ pub fn get_data(d: u32, node: u32) -> String {
 
 #[napi]
 pub fn set_data(d: u32, node: u32, data: String) {
-    with(d, |doc| *doc.text_mut(node) = data)
+    with(d, |doc| doc.set_text(node, data))
 }
 
 #[napi]
 pub fn append_data(d: u32, node: u32, data: String) {
-    with(d, |doc| doc.text_mut(node).push_str(&data))
+    with(d, |doc| doc.append_text(node, &data))
 }
 
 #[napi]

@@ -1,23 +1,20 @@
+[workspace]
+members = [".", "core"]
+
 [package]
 name = "domparser"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Spec-compliant DOMParser, DOM, selectors, XPath and XMLSerializer for Bun and Node, in Rust"
+description = "N-API bindings for domparser-core"
 
 [lib]
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib"]
 
 [dependencies]
+domparser-core = { path = "core" }
 napi = { version = "3", default-features = false, features = ["napi8"] }
 napi-derive = "3"
-uppsala = "0.12"
-html5ever = "0.40"
-markup5ever = "0.40"
-selectors = "0.44"
-cssparser = "0.38"
-rustc-hash = "2"
-precomputed-hash = "0.1"
 
 [build-dependencies]
 napi-build = "2"

@@ -735,7 +735,10 @@ export class NodeList {
     if (tok !== INTERNAL) throw new TypeError("Illegal constructor");
     this[kList] = { s: s!, version: -1, compute: compute ?? null, ids: ids ?? [] };
     if (compute === null || compute === undefined) {
-      for (let i = 0; i < ids!.length; i++) Object.defineProperty(this, i, { value: wrap(s!, ids![i]!), enumerable: true, configurable: true, writable: false });
+      // Plain assignment keeps the items in fast indexed storage; defining each as read-only
+      // costs about ten times as much for a large result.
+      const items = this as unknown as Record<number, Node>;
+      for (let i = 0; i < ids!.length; i++) items[i] = wrap(s!, ids![i]!)!;
     }
   }
 

@@ -1,0 +1,15 @@
+[package]
+name = "domparser-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "An arena DOM with XML and HTML parsing, serialization, CSS selectors and XPath 1.0"
+
+[dependencies]
+uppsala = "0.12"
+html5ever = "0.40"
+markup5ever = "0.40"
+selectors = "0.44"
+cssparser = "0.38"
+rustc-hash = "2"
+precomputed-hash = "0.1"

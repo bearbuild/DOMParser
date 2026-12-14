@@ -9,6 +9,7 @@
 //! Node id 0 is the null sentinel and id 1 is the document node.
 
 use crate::atoms::{self, Atom};
+use std::ptr::NonNull;
 
 pub const ELEMENT: u32 = 1;
 pub const ATTRIBUTE: u32 = 2;
@@ -44,29 +45,152 @@ pub struct Node {
     pub extra: u32,
 }
 
+/// A string owned by a document: either a slice of the document's text arena or its own heap
+/// buffer. Parsing writes every attribute value and text node into the arena, one bump
+/// allocation instead of one heap allocation each; later edits use the heap.
+///
+/// Invariant: an arena-backed `Str` never outlives or leaves the `Doc` whose arena holds it.
+/// `adopt` re-homes strings when nodes change documents, and `Clone` always copies to the heap.
+pub struct Str {
+    ptr: NonNull<u8>,
+    len: u32,
+    /// Heap capacity, or 0 when the bytes live in the arena.
+    cap: u32,
+}
+
+impl Str {
+    fn heap(s: String) -> Str {
+        assert!(s.capacity() <= u32::MAX as usize, "string too large");
+        let mut s = std::mem::ManuallyDrop::new(s);
+        if s.capacity() == 0 {
+            return Str { ptr: NonNull::dangling(), len: 0, cap: 0 };
+        }
+        // SAFETY: a String's pointer is never null.
+        Str { ptr: unsafe { NonNull::new_unchecked(s.as_mut_ptr()) }, len: s.len() as u32, cap: s.capacity() as u32 }
+    }
+
+    /// Takes the heap buffer out as a String, copying if the bytes were in the arena.
+    fn into_string(self) -> String {
+        let this = std::mem::ManuallyDrop::new(self);
+        if this.cap == 0 {
+            return (**this).to_owned();
+        }
+        // SAFETY: `cap != 0` means ptr/len/cap came from a String in `heap`.
+        unsafe { String::from_raw_parts(this.ptr.as_ptr(), this.len as usize, this.cap as usize) }
+    }
+}
+
+impl std::ops::Deref for Str {
+    type Target = str;
+
+    #[inline]
+    fn deref(&self) -> &str {
+        // SAFETY: ptr/len describe valid UTF-8 in the heap buffer or, by the type's invariant,
+        // in the arena of the document that owns this value.
+        unsafe { std::str::from_utf8_unchecked(std::slice::from_raw_parts(self.ptr.as_ptr(), self.len as usize)) }
+    }
+}
+
+impl Drop for Str {
+    fn drop(&mut self) {
+        if self.cap != 0 {
+            // SAFETY: see `into_string`.
+            drop(unsafe { String::from_raw_parts(self.ptr.as_ptr(), self.len as usize, self.cap as usize) });
+        }
+    }
+}
+
+impl Clone for Str {
+    fn clone(&self) -> Str {
+        Str::heap((**self).to_owned())
+    }
+}
+
+impl From<&str> for Str {
+    fn from(s: &str) -> Str {
+        Str::heap(s.to_owned())
+    }
+}
+
+impl From<String> for Str {
+    fn from(s: String) -> Str {
+        Str::heap(s)
+    }
+}
+
+impl PartialEq for Str {
+    fn eq(&self, other: &Str) -> bool {
+        **self == **other
+    }
+}
+
+/// Append-only text storage. Blocks never move or shrink, so slices stay valid for the
+/// document's life.
+struct Arena {
+    blocks: Vec<Vec<u8>>,
+}
+
+const ARENA_MIN_BLOCK: usize = 16 << 10;
+const ARENA_MAX_BLOCK: usize = 8 << 20;
+
+impl Arena {
+    fn alloc(&mut self, s: &str) -> Str {
+        if s.is_empty() {
+            return Str { ptr: NonNull::dangling(), len: 0, cap: 0 };
+        }
+        assert!(s.len() <= u32::MAX as usize, "string too large");
+        if self.blocks.last().is_none_or(|b| b.capacity() - b.len() < s.len()) {
+            let grown = self.blocks.last().map_or(ARENA_MIN_BLOCK, |b| (b.capacity() * 2).min(ARENA_MAX_BLOCK));
+            self.blocks.push(Vec::with_capacity(grown.max(s.len())));
+        }
+        let block = self.blocks.last_mut().unwrap();
+        let start = block.len();
+        // Within capacity: the block does not reallocate.
+        block.extend_from_slice(s.as_bytes());
+        // SAFETY: `start` is inside the block's allocation.
+        Str { ptr: unsafe { NonNull::new_unchecked(block.as_mut_ptr().add(start)) }, len: s.len() as u32, cap: 0 }
+    }
+
+    /// Grows `target` by `s` in place when it is the last thing in the arena and there is room.
+    fn extend(&mut self, target: &mut Str, s: &str) -> bool {
+        let Some(block) = self.blocks.last_mut() else { return false };
+        // SAFETY: one past the end of the block's initialized bytes, inside its allocation.
+        let tail = unsafe { block.as_mut_ptr().add(block.len()) };
+        let end = target.ptr.as_ptr().wrapping_add(target.len as usize);
+        if target.cap != 0 || target.len == 0 || end != tail || block.capacity() - block.len() < s.len() || target.len as usize + s.len() > u32::MAX as usize {
+            return false;
+        }
+        block.extend_from_slice(s.as_bytes());
+        target.len += s.len() as u32;
+        true
+    }
+}
+
 pub struct Attr {
     pub name: u32,
     /// The attribute node exposed for this attribute, once one has been asked for.
     pub node: u32,
-    pub value: Box<str>,
+    pub value: Str,
 }
 
 pub enum NodeData {
     None,
     Element(Vec<Attr>),
     /// Text, CDATA, comment and processing-instruction data.
-    Text(String),
+    Text(Str),
     /// Public and system identifiers.
     Doctype(Box<(Box<str>, Box<str>)>),
     /// The value of an attribute node that is not attached to an element.
-    Attr(Box<str>),
+    Attr(Str),
 }
 
 pub struct Doc {
     chunks: Vec<Box<[Node]>>,
     len: u32,
     free: Vec<u32>,
+    // Declared before `arena`: fields drop in order, and `data` holds slices of the arena.
     pub data: Vec<NodeData>,
+    arena: Arena,
     pub is_html: bool,
     /// 0 = no quirks, 1 = quirks, 2 = limited quirks.
     pub quirks: u8,
@@ -81,7 +205,7 @@ fn locate(id: u32) -> (usize, usize) {
 
 impl Doc {
     pub fn new(is_html: bool) -> Doc {
-        let mut d = Doc { chunks: Vec::new(), len: 0, free: Vec::new(), data: Vec::new(), is_html, quirks: 0 };
+        let mut d = Doc { chunks: Vec::new(), len: 0, free: Vec::new(), data: Vec::new(), arena: Arena { blocks: Vec::new() }, is_html, quirks: 0 };
         d.alloc(0, 0, NodeData::None);
         let doc = d.alloc(DOCUMENT, 0, NodeData::None);
         debug_assert_eq!(doc, DOC_NODE);
@@ -173,11 +297,25 @@ impl Doc {
         self.alloc(ELEMENT, qname, NodeData::Element(Vec::new()))
     }
 
-    pub fn create_text(&mut self, kind: u32, text: String) -> u32 {
+    /// Copies `s` into this document's text arena.
+    pub fn store(&mut self, s: &str) -> Str {
+        self.arena.alloc(s)
+    }
+
+    /// Reserves arena space for about `bytes` of text, ahead of a parse.
+    pub fn reserve_text(&mut self, bytes: usize) {
+        if self.arena.blocks.is_empty() && bytes > ARENA_MIN_BLOCK {
+            self.arena.blocks.push(Vec::with_capacity(bytes));
+        }
+    }
+
+    pub fn create_text(&mut self, kind: u32, text: &str) -> u32 {
+        let text = self.store(text);
         self.alloc(kind, 0, NodeData::Text(text))
     }
 
-    pub fn create_pi(&mut self, target: Atom, data: String) -> u32 {
+    pub fn create_pi(&mut self, target: Atom, data: &str) -> u32 {
+        let data = self.store(data);
         self.alloc(PI, target, NodeData::Text(data))
     }
 
@@ -289,11 +427,22 @@ impl Doc {
         }
     }
 
-    pub fn text_mut(&mut self, id: u32) -> &mut String {
+    pub fn set_text(&mut self, id: u32, text: String) {
         match &mut self.data[id as usize] {
-            NodeData::Text(s) => s,
+            NodeData::Text(s) => *s = text.into(),
             _ => panic!("node {id} holds no character data"),
         }
+    }
+
+    pub fn append_text(&mut self, id: u32, more: &str) {
+        let NodeData::Text(s) = &mut self.data[id as usize] else { panic!("node {id} holds no character data") };
+        // A parser appending to the text it just wrote extends it in the arena.
+        if self.arena.extend(s, more) {
+            return;
+        }
+        let mut owned = std::mem::replace(s, Str::from("")).into_string();
+        owned.push_str(more);
+        *s = owned.into();
     }
 
     pub fn text_content(&self, root: u32, out: &mut String) {
@@ -353,7 +502,13 @@ impl Doc {
     }
 
     pub fn push_attr(&mut self, el: u32, name: u32, value: &str) {
-        self.attrs_mut(el).push(Attr { name, node: 0, value: value.into() });
+        let value = self.store(value);
+        self.attrs_mut(el).push(Attr { name, node: 0, value });
+    }
+
+    /// Makes room for `n` attributes on a new element in one allocation.
+    pub fn reserve_attrs(&mut self, el: u32, n: usize) {
+        self.attrs_mut(el).reserve_exact(n);
     }
 
     /// Removes attribute `i`, leaving its attribute node (if any) holding the value.
@@ -509,10 +664,15 @@ pub fn adopt(src: &mut Doc, id: u32, dst: &mut Doc) -> (u32, Vec<u32>) {
     let mut map = Vec::new();
     let move_one = |src: &mut Doc, dst: &mut Doc, id: u32, map: &mut Vec<u32>| -> u32 {
         let n = *src.node(id);
-        let data = if n.kind == ATTRIBUTE {
-            NodeData::Attr(src.attr_node_value(id).into())
-        } else {
-            std::mem::replace(&mut src.data[id as usize], NodeData::None)
+        // Strings in the source arena are copied into the destination's: see `Str`.
+        let data = match std::mem::replace(&mut src.data[id as usize], NodeData::None) {
+            NodeData::Attr(v) => {
+                src.data[id as usize] = NodeData::Attr(v);
+                NodeData::Attr(dst.store(src.attr_node_value(id)))
+            }
+            NodeData::Text(t) => NodeData::Text(dst.store(&t)),
+            NodeData::Element(attrs) => NodeData::Element(attrs.into_iter().map(|a| Attr { name: a.name, node: a.node, value: dst.store(&a.value) }).collect()),
+            other => other,
         };
         let new = dst.alloc(n.kind, n.name, data);
         map.push(id);

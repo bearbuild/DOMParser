@@ -1,6 +1,7 @@
 //! XML parsing: uppsala's pull events built straight into the arena.
 
-use crate::atoms::{self, NS_XMLNS};
+use crate::atoms::{self, Atom, NS_XMLNS};
+use rustc_hash::FxHashMap;
 use crate::dom::{Doc, CDATA, COMMENT, DOC_NODE, TEXT};
 use crate::dtd::{self, Dtd};
 use std::borrow::Cow;
@@ -116,8 +117,39 @@ pub fn parse_fragment(doc: &mut Doc, namespaces: &[(String, String)], input: &st
     }
 }
 
-fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Option<&Dtd>) -> Result<(), ParseError> {
+/// Names seen in this parse. A document repeats a handful of names many thousands of times;
+/// resolving each through the thread's interner costs four hash lookups, this costs two.
+#[derive(Default)]
+struct Names<'a> {
+    atoms: FxHashMap<&'a str, Atom>,
+    qnames: FxHashMap<(Atom, Atom, Atom), u32>,
+}
+
+impl<'a> Names<'a> {
+    fn atom(&mut self, s: &Cow<'a, str>) -> Atom {
+        match s {
+            Cow::Borrowed(b) => *self.atoms.entry(b).or_insert_with(|| atoms::intern(b)),
+            Cow::Owned(o) => atoms::intern(o),
+        }
+    }
+
+    fn optional(&mut self, s: &Option<Cow<'a, str>>) -> Atom {
+        match s {
+            Some(s) => self.atom(s),
+            None => 0,
+        }
+    }
+
+    fn qname(&mut self, name: &uppsala::QName<'a>) -> u32 {
+        let key = (self.optional(&name.namespace_uri), self.optional(&name.prefix), self.atom(&name.local_name));
+        *self.qnames.entry(key).or_insert_with(|| atoms::qname(key.0, key.1, key.2))
+    }
+}
+
+fn build<'a>(input: &'a str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Option<&Dtd>) -> Result<(), ParseError> {
     let attlists = dtd.filter(|d| !d.attlists.is_empty());
+    let mut names = Names::default();
+    doc.reserve_text(input.len() / 2);
     let mut parent = root;
     // In fragment mode the wrapper element stands for `root` itself.
     let mut depth: i32 = if wrapper { -1 } else { 0 };
@@ -137,16 +169,17 @@ fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Option<&Dtd>
                 for a in &attributes {
                     check_qname(a.name.prefix.as_deref(), &a.name.local_name)?;
                 }
-                let q = atoms::qname_str(name.namespace_uri.as_deref().unwrap_or(""), name.prefix.as_deref().unwrap_or(""), &name.local_name);
+                let q = names.qname(&name);
                 let el = doc.create_element(q);
+                doc.reserve_attrs(el, attributes.len() + namespace_declarations.len());
                 let mut ns = namespace_declarations.iter();
                 let mut plain = attributes.iter();
                 let push_ns = |doc: &mut Doc, d: &(Cow<str>, Cow<str>)| {
                     let q = if d.0.is_empty() { atoms::qname(NS_XMLNS, 0, atoms::A_XMLNS) } else { atoms::qname(NS_XMLNS, atoms::A_XMLNS, atoms::intern(&d.0)) };
                     doc.push_attr(el, q, &d.1);
                 };
-                let push_plain = |doc: &mut Doc, a: &uppsala::Attribute| {
-                    let q = atoms::qname_str(a.name.namespace_uri.as_deref().unwrap_or(""), a.name.prefix.as_deref().unwrap_or(""), &a.name.local_name);
+                let mut push_plain = |doc: &mut Doc, a: &uppsala::Attribute<'a>| {
+                    let q = names.qname(&a.name);
                     doc.push_attr(el, q, &a.value);
                 };
                 if !namespace_declarations.is_empty() && !attributes.is_empty() {
@@ -193,22 +226,22 @@ fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Option<&Dtd>
                 }
                 let last = doc.node(parent).last_child;
                 if last != 0 && doc.kind(last) == TEXT {
-                    doc.text_mut(last).push_str(&content);
+                    doc.append_text(last, &content);
                 } else {
-                    let t = doc.create_text(TEXT, content.into_owned());
+                    let t = doc.create_text(TEXT, &content);
                     doc.append(parent, t);
                 }
             }
             PullEvent::CData { content, .. } => {
-                let t = doc.create_text(CDATA, content.into_owned());
+                let t = doc.create_text(CDATA, &content);
                 doc.append(parent, t);
             }
             PullEvent::Comment { content, .. } => {
-                let c = doc.create_text(COMMENT, content.into_owned());
+                let c = doc.create_text(COMMENT, &content);
                 doc.append(parent, c);
             }
             PullEvent::ProcessingInstruction { pi, .. } => {
-                let p = doc.create_pi(atoms::intern(&pi.target), pi.data.map(Cow::into_owned).unwrap_or_default());
+                let p = doc.create_pi(atoms::intern(&pi.target), pi.data.as_deref().unwrap_or(""));
                 doc.append(parent, p);
             }
             PullEvent::Doctype(raw) => {

@@ -32,7 +32,7 @@ export const NS_XMLNS = "http://www.w3.org/2000/xmlns/";
 export const NS_SVG = "http://www.w3.org/2000/svg";
 export const NS_MATHML = "http://www.w3.org/1998/Math/MathML";
 
-const registry = new FinalizationRegistry<number>((idx) => N.freeDocument(idx));
+const registry = new FinalizationRegistry<[idx: number, generation: number]>(([idx, generation]) => N.freeDocument(idx, generation));
 
 export class DocState {
   readonly idx: number;
@@ -51,7 +51,9 @@ export class DocState {
     this.idx = idx;
     this.isHtml = isHtml;
     this.contentType = contentType;
-    registry.register(this, idx);
+    // The native side holds this object weakly and frees the document once it is collected,
+    // from the finalizer or, inside a synchronous loop, when a later document is created.
+    registry.register(this, [idx, N.bindOwner(idx, this)]);
   }
 }
 

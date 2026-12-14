@@ -41,9 +41,9 @@ impl Sink<'_> {
             NodeOrText::AppendText(t) => {
                 let prev = if before == 0 { doc.node(parent).last_child } else { doc.node(before).prev };
                 if prev != 0 && doc.kind(prev) == TEXT {
-                    doc.text_mut(prev).push_str(&t);
+                    doc.append_text(prev, &t);
                 } else {
-                    let n = doc.create_text(TEXT, String::from(&*t));
+                    let n = doc.create_text(TEXT, &t);
                     doc.insert_before(parent, n, before);
                 }
             }
@@ -77,6 +77,7 @@ impl TreeSink for Sink<'_> {
     fn create_element(&self, name: QualName, attrs: Vec<Attribute>, flags: ElementFlags) -> u32 {
         let mut doc = self.doc.borrow_mut();
         let el = doc.create_element(to_qname(&name));
+        doc.reserve_attrs(el, attrs.len());
         for a in &attrs {
             doc.push_attr(el, to_qname(&a.name), &a.value);
         }
@@ -91,11 +92,11 @@ impl TreeSink for Sink<'_> {
     }
 
     fn create_comment(&self, text: StrTendril) -> u32 {
-        self.doc.borrow_mut().create_text(COMMENT, String::from(&*text))
+        self.doc.borrow_mut().create_text(COMMENT, &text)
     }
 
     fn create_pi(&self, target: StrTendril, data: StrTendril) -> u32 {
-        self.doc.borrow_mut().create_pi(atoms::intern(&target), String::from(&*data))
+        self.doc.borrow_mut().create_pi(atoms::intern(&target), &data)
     }
 
     fn append(&self, parent: &u32, child: NodeOrText<u32>) {
