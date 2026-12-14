@@ -94,3 +94,46 @@ export const SKIP: Record<string, string> = {
   "dom/traversal/NodeIterator-removal-during-filtering": BROWSING_CONTEXT,
   "dom/traversal/TreeWalker-realm.html": BROWSING_CONTEXT,
 };
+
+const SURROGATES = "Text is stored as UTF-8, so a lone UTF-16 surrogate becomes U+FFFD";
+const TARGET = ":target needs the document's URL fragment, which a parsed document does not navigate to";
+const TEMPLATE_DOCUMENT = "Template contents live in their template's document rather than a separate inert one";
+const BASE_URL = "A cloned document does not carry over a base URL that is not written in its markup";
+
+/**
+ * Why the failures still listed in expectations.json fail, by file. Every file there must
+ * have an entry: the run fails on a failure nobody has looked at.
+ */
+export const KNOWN: Record<string, string> = {
+  "dom/collections/HTMLCollection-as-prototype.html": "WebIDL brand checks on an object that merely inherits from a collection are not enforced",
+  "dom/nodes/CharacterData-surrogates.html": SURROGATES,
+  "dom/nodes/ParentNode-querySelector-escapes.html": SURROGATES,
+  "dom/nodes/Comment-constructor.html": REALMS,
+  "dom/nodes/Text-constructor.html": REALMS,
+  "dom/nodes/Document-adoptNode-DocumentFragment-with-host.window.js": `${TEMPLATE_DOCUMENT}. ${SHADOW}`,
+  "dom/nodes/adoption.window.js": `${TEMPLATE_DOCUMENT}. ${SHADOW}`,
+  "dom/nodes/Document-cloneNode-base-url-xml.window.js": BASE_URL,
+  "dom/nodes/Document-cloneNode-base-url.window.js": BASE_URL,
+  "dom/nodes/DocumentFragment-getElementById.html": SHADOW,
+  "dom/nodes/Element-closest.html": "Form validity pseudo-classes (:invalid) parse but never match: there is no constraint validation",
+  "dom/nodes/Element-matches.html": TARGET,
+  "dom/nodes/Element-webkitMatchesSelector.html": TARGET,
+  "dom/nodes/ParentNode-querySelector-All-xht.xht": TARGET,
+  "dom/nodes/ParentNode-querySelector-All.html": TARGET,
+  "dom/nodes/Node-normalize.html": OBSERVER,
+  "dom/nodes/ParentNode-replaceChildren.html": OBSERVER,
+  "dom/nodes/Node-parentNode.html": BROWSING_CONTEXT,
+  "dom/nodes/namespaced-attribute-mutations.html": `${HTML_ELEMENT_APIS}; also event handler attributes and shadow DOM`,
+  "dom/ranges/Range-deleteContents-around-shadow.html": SHADOW,
+  "dom/ranges/Range-deleteContents-in-ShadowRoot.html": SHADOW,
+  "dom/ranges/Range-extractContents-around-shadow.html": SHADOW,
+  "dom/ranges/Range-extractContents-in-ShadowRoot.html": SHADOW,
+  "dom/ranges/Range-intersectsNode-shadow.html": SHADOW,
+  "dom/ranges/Range-extractContents-dynamic-end.html": BROWSING_CONTEXT,
+  "domparsing/XMLSerializer-serializeToString.html":
+    "Two cases where the tests and the specified algorithm disagree: keeping an unused attribute prefix, and keeping xmlns=\"\" beside a prefix bound to no namespace",
+  "domparsing/createContextualFragment-xhtml.xhtml": "Stripping html, head and body from an XML fragment is browser behaviour the HTML Standard does not specify",
+  "domparsing/createContextualFragment.html": BROWSING_CONTEXT,
+  "domparsing/outerhtml-03.html": BROWSING_CONTEXT,
+  "domxpath/absolute-location-path-attribute-context.html": SHADOW,
+};

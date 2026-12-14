@@ -100,10 +100,43 @@ if (/\.(any|window)\.js$/.test(rel)) {
 doc[kState].url = url;
 setDefaultDocument(doc);
 g.document = doc;
-// Window named access: elements with an id are reachable as globals.
-for (const el of doc.querySelectorAll("[id]") as Iterable<Element>) {
-  const id = el.id;
-  if (id !== "" && !(id in globalThis)) Object.defineProperty(globalThis, id, { get: () => doc.getElementById(id) ?? undefined, set(v) { Object.defineProperty(globalThis, id, { value: v, writable: true, configurable: true }); }, configurable: true });
+defineIdGlobals(globalThis, doc);
+
+// A window's selection, as far as range tests use it: one live range, kept by identity.
+function selectionFor(_window: object) {
+  let range: unknown = null;
+  const selection = {
+    get rangeCount() {
+      return range === null ? 0 : 1;
+    },
+    addRange(r: unknown) {
+      if (range === null) range = r;
+    },
+    removeAllRanges() {
+      range = null;
+    },
+    getRangeAt(i: number) {
+      if (i !== 0 || range === null) throw new DOMException("No such range.", "IndexSizeError");
+      return range;
+    },
+  };
+  return () => selection;
+}
+g.getSelection = selectionFor(globalThis);
+
+/** Window named access: elements with an id are reachable as globals of their window. */
+function defineIdGlobals(scope: object, d: Document): void {
+  for (const el of d.querySelectorAll("[id]") as Iterable<Element>) {
+    const id = el.id;
+    if (id === "" || id in scope) continue;
+    Object.defineProperty(scope, id, {
+      get: () => d.getElementById(id) ?? undefined,
+      set(v) {
+        Object.defineProperty(scope, id, { value: v, writable: true, configurable: true });
+      },
+      configurable: true,
+    });
+  }
 }
 
 // ---- iframe emulation ----
@@ -126,10 +159,33 @@ function frameDocument(frame: Element): Document {
     setDefaultDocument(doc);
     d[kState].url = target === null ? "about:blank" : new URL(src, url).href;
     frameDocs.set(frame, d);
-    const w = Object.create(globalThis) as Record<string, unknown>;
-    Object.assign(w, { document: d, window: w, self: w, parent: globalThis, top: globalThis, frameElement: frame, location: { href: d[kState].url, hash: new URL(d[kState].url).hash } });
+    // The frame's window is its own global scope, so the scripts of the page it loads can run.
+    // Errors thrown by the library are this realm's: the frame sees the same constructors.
+    const w: Record<string, unknown> = { ...globals, DOMException, TypeError, RangeError, SyntaxError, Error, console, setTimeout, clearTimeout, EventTarget: g.EventTarget };
+    vm.createContext(w);
+    Object.assign(w, { document: d, window: w, self: w, parent: globalThis, top: globalThis, frameElement: frame, getSelection: selectionFor(w), location: { href: d[kState].url, hash: new URL(d[kState].url).hash } });
     frameWindows.set(frame, w);
     windowOf.set(d, w);
+    if (target !== null) {
+      for (const el of d.querySelectorAll("script") as Iterable<Element>) {
+        const scriptSrc = el.getAttribute("src");
+        if (scriptSrc !== null && /testharness(report)?\.js$/.test(scriptSrc)) continue;
+        const file = scriptSrc === null ? null : scriptSrc.startsWith("/") ? path.join(WPT, scriptSrc) : path.resolve(path.dirname(target), scriptSrc);
+        const code = file === null ? (el.textContent ?? "") : fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+        try {
+          defineIdGlobals(w, d);
+          vm.runInContext(code, w, { filename: scriptSrc ?? `${src}#inline` });
+        } catch {
+          // A frame's script failing is the frame's business, as in a browser.
+        }
+      }
+      const onload = d.body?.getAttribute("onload");
+      if (onload) {
+        try {
+          vm.runInContext(onload, w);
+        } catch {}
+      }
+    }
   }
   return d;
 }

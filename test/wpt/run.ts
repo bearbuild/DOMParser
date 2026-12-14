@@ -8,7 +8,7 @@
 import path from "node:path";
 import os from "node:os";
 import { Glob } from "bun";
-import { INCLUDE, SKIP } from "./scope.ts";
+import { INCLUDE, KNOWN, SKIP } from "./scope.ts";
 
 const ROOT = path.resolve(import.meta.dir, "../..");
 const WPT = path.join(ROOT, "vendor/wpt");
@@ -136,6 +136,11 @@ if (update) {
   await Bun.write(EXPECTATIONS, `${JSON.stringify(sorted, null, 1)}\n`);
   console.log(`Wrote ${Object.keys(sorted).length} expectations.`);
 } else {
+  const untriaged = Object.keys(actual).filter((rel) => KNOWN[rel] === undefined);
+  if (untriaged.length > 0) {
+    console.log(`\n${untriaged.length} failing files have no reason in scope.ts:\n  ${untriaged.join("\n  ")}`);
+    process.exitCode = 1;
+  }
   if (fixes.length > 0) console.log(`\n${fixes.length} expected failures now pass (run with --update):\n  ${fixes.slice(0, 40).join("\n  ")}`);
   if (regressions.length > 0) {
     console.log(`\n${regressions.length} unexpected failures:\n  ${regressions.slice(0, 80).join("\n  ")}`);
