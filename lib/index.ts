@@ -10,13 +10,16 @@ import { DOMImplementation, Document, DocumentFragment, DocumentType, XMLDocumen
 import { DOMParser, XMLSerializer } from "./parser.ts";
 import { NodeFilter, NodeIterator, TreeWalker } from "./traversal.ts";
 import { XPathEvaluator, XPathExpression, XPathResult } from "./xpath.ts";
+import { AbstractRange, NodeRange, Range, StaticRange } from "./range.ts";
 
 export { Node, NodeList, CharacterData, Text, CDATASection, Comment, ProcessingInstruction };
 export { Element, Attr, NamedNodeMap, HTMLCollection, DOMTokenList, CSSStyleDeclaration, SVGAnimatedString };
 export { Document, XMLDocument, DocumentType, DocumentFragment, DOMImplementation, DOMParser, XMLSerializer };
 export { NodeFilter, NodeIterator, TreeWalker };
 export { XPathEvaluator, XPathExpression, XPathResult };
+export { AbstractRange, NodeRange, Range, StaticRange };
 export type { DOMParserSupportedType } from "./parser.ts";
+export type { StaticRangeInit } from "./range.ts";
 
 export const { HTMLElement, HTMLUnknownElement, HTMLTemplateElement } = htmlInterfaces;
 export const { SVGElement, SVGGraphicsElement, SVGGeometryElement, SVGSVGElement, SVGPathElement } = svgInterfaces;
@@ -51,6 +54,10 @@ export const globals: Record<string, unknown> = {
   XPathEvaluator,
   XPathExpression,
   XPathResult,
+  AbstractRange,
+  NodeRange,
+  Range,
+  StaticRange,
   ...htmlInterfaces,
   ...svgInterfaces,
 };

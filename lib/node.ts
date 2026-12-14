@@ -31,6 +31,7 @@ import {
   needArgs,
   nextOf,
   nextPreorder,
+  nextSkippingChildren,
   parentOf,
   peekWrap,
   prevOf,
@@ -46,10 +47,14 @@ const HREF = atomOf("href");
 
 /** Callbacks that keep live ranges and node iterators in step with mutations. Set by range.ts and traversal.ts. */
 export const hooks: {
-  inserted: ((s: DocState, parent: number, index: number, count: number) => void) | null;
+  /** `count` nodes are about to be inserted into `parent` before its child at `index`. */
+  inserting: ((s: DocState, parent: number, index: number, count: number) => void) | null;
+  /** `node`, the child of `parent` at `index`, is about to be removed. */
   removing: ((s: DocState, node: number, parent: number, index: number) => void) | null;
+  /** A detached subtree has just left `src` for another document. */
+  adopted: ((src: DocState) => void) | null;
   iteratorRemoving: ((s: DocState, node: number) => void) | null;
-} = { inserted: null, removing: null, iteratorRemoving: null };
+} = { inserting: null, removing: null, adopted: null, iteratorRemoving: null };
 
 export class Node extends EventTarget {
   static readonly ELEMENT_NODE = 1;
@@ -237,28 +242,34 @@ export class Node extends EventTarget {
         id = nextPreorder(s, id, root);
         continue;
       }
-      const node = wrap(s, id)!;
-      const data = N.getData(s.idx, id);
-      if (data.length === 0) {
-        const next = nextPreorder(s, id, root);
-        removeNode(node);
-        id = next;
-        continue;
-      }
-      // Merge the run of text nodes that follows into this one.
-      const run: number[] = [];
-      for (let n = nextOf(s, id); n !== 0 && kindOf(s, n) === TEXT; n = nextOf(s, n)) run.push(n);
-      if (run.length > 0) {
-        const parts = run.map((n) => N.getData(s.idx, n));
-        charDataHooks.replace(node, data.length, 0, parts.join(""));
-        let length = data.length;
-        for (let i = 0; i < run.length; i++) {
-          if (s.ranges !== null) charDataHooks.merged?.(s, id, run[i]!, length);
-          length += parts[i]!.length;
+      // A run of adjacent text nodes. Each empty one is removed and each other one merged into
+      // its previous sibling, which is always the first that stays; its data is written once.
+      const parent = parentOf(s, id);
+      const parts: string[] = [];
+      let head = 0;
+      let length = 0;
+      let n = id;
+      for (let next = 0; n !== 0 && kindOf(s, n) === TEXT; n = next) {
+        next = nextOf(s, n);
+        const data = N.getData(s.idx, n);
+        if (data.length === 0) {
+          removeNode(wrap(s, n)!);
+          continue;
         }
-        for (const n of run) removeNode(wrap(s, n)!);
+        parts.push(data);
+        if (head === 0) {
+          head = n;
+        } else {
+          if (s.ranges !== null) charDataHooks.merged?.(s, head, n, length);
+          removeNode(wrap(s, n)!);
+        }
+        length += data.length;
       }
-      id = nextPreorder(s, id, root);
+      if (parts.length > 1) {
+        N.setData(s.idx, head, parts.join(""));
+        s.version++;
+      }
+      id = n !== 0 ? n : nextSkippingChildren(s, parent, root);
     }
   }
 
@@ -400,6 +411,7 @@ for (const [name, value] of Object.entries({
 /** Character-data operations Node needs before chardata.ts has loaded. */
 export const charDataHooks: {
   replace: (node: Node, offset: number, count: number, data: string) => void;
+  /** normalize() is about to merge text node `from` into `into`, after its first `length` code units. */
   merged: ((s: DocState, into: number, from: number, length: number) => void) | null;
 } = {
   replace: () => {
@@ -603,6 +615,7 @@ export function adoptInto(node: Node, dst: DocState): void {
   if (src.iterators !== null) dst.iterators = src.iterators = mergeSets(src.iterators, dst.iterators);
   src.version++;
   dst.version++;
+  if (src.ranges !== null) hooks.adopted?.(src);
 }
 
 function mergeSets<T>(a: Set<T>, b: Set<T> | null): Set<T> {
@@ -614,28 +627,27 @@ function mergeSets<T>(a: Set<T>, b: Set<T> | null): Set<T> {
 export function insertNode(node: Node, parent: Node, before: number): void {
   const ps = parent[kState];
   const pid = parent[kId];
-  if (kindOf(node[kState], node[kId]) === FRAGMENT) {
-    const fs = node[kState];
-    if (fs !== ps) {
-      // The children move to the parent's document one by one; the fragment itself stays in its own.
-      for (let c = firstOf(fs, node[kId]); c !== 0; c = firstOf(fs, node[kId])) insertNode(wrap(fs, c)!, parent, before);
-      return;
-    }
-    const fid = node[kId];
-    if (firstOf(ps, fid) === 0) return;
-    const count = ps.ranges !== null ? childCount(ps, fid) : 0;
-    if (ps.ranges !== null && hooks.removing !== null) {
-      // The fragment's children leave it, last first so the indices stay valid.
-      for (let c = lastOf(ps, fid), i = count - 1; c !== 0; c = prevOf(ps, c), i--) hooks.removing(ps, c, fid, i);
-    }
-    const index = ps.ranges !== null && before !== 0 ? indexOf(ps, before) : -1;
-    N.moveChildren(ps.idx, fid, pid, before);
-    if (index >= 0) hooks.inserted?.(ps, pid, index, count);
-  } else {
+  const fs = node[kState];
+  const fid = node[kId];
+  if (kindOf(fs, fid) !== FRAGMENT) {
+    // Ranges in the parent shift before the node leaves its old place, as "insert" orders it.
+    if (ps.ranges !== null && before !== 0) hooks.inserting?.(ps, pid, indexOf(ps, before), 1);
     adoptInto(node, ps);
-    const index = ps.ranges !== null && before !== 0 ? indexOf(ps, before) : -1;
     N.insertBefore(ps.idx, pid, node[kId], before);
-    if (index >= 0) hooks.inserted?.(ps, pid, index, 1);
+  } else if (firstOf(fs, fid) === 0) {
+    return;
+  } else if (fs !== ps) {
+    // The children move to the parent's document one by one; the fragment itself stays in its own.
+    for (let c = firstOf(fs, fid); c !== 0; c = firstOf(fs, fid)) insertNode(wrap(fs, c)!, parent, before);
+    return;
+  } else {
+    if (ps.ranges !== null) {
+      const count = childCount(ps, fid);
+      // The fragment's children leave it, last first so the indices stay valid.
+      if (hooks.removing !== null) for (let c = lastOf(ps, fid), i = count - 1; c !== 0; c = prevOf(ps, c), i--) hooks.removing(ps, c, fid, i);
+      if (before !== 0) hooks.inserting?.(ps, pid, indexOf(ps, before), count);
+    }
+    N.moveChildren(ps.idx, fid, pid, before);
   }
   ps.version++;
 }

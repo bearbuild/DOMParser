@@ -1,7 +1,7 @@
 // CharacterData and its interfaces. Offsets and lengths are UTF-16 code units, as the DOM
 // requires, so the arithmetic happens on JavaScript strings and the result is stored whole.
 
-import { CDATA, COMMENT, type DocState, ELEMENT, INTERNAL, N, PI, TEXT, atomStr, ctors, domError, kId, kState, kindOf, nameOf, needArgs, nextOf, parentOf, prevOf, wrap } from "./internals.ts";
+import { CDATA, COMMENT, type DocState, ELEMENT, INTERNAL, N, PI, TEXT, atomStr, ctors, domError, indexOf, kId, kState, kindOf, nameOf, needArgs, nextOf, parentOf, prevOf, wrap } from "./internals.ts";
 import { Node, charDataHooks, insertNode, nodesToNode, preInsert, removeNode, replaceChild } from "./node.ts";
 
 /** Range upkeep for character-data edits. Set by range.ts. */
@@ -18,7 +18,7 @@ export const defaults: { state: () => DocState } = {
 };
 
 /** "Replace data" of `node`. A `count` of -1 replaces through to the end. */
-function replaceData(node: Node, offset: number, count: number, data: string): void {
+export function replaceData(node: Node, offset: number, count: number, data: string): void {
   const s = node[kState];
   const id = node[kId];
   if (offset === 0 && count === -1 && s.ranges === null) {
@@ -124,19 +124,7 @@ export class Text extends CharacterData {
 
   splitText(offset: number): Text {
     needArgs(arguments.length, 1, "Text.splitText");
-    const s = this[kState];
-    const id = this[kId];
-    offset = u32(offset);
-    const data = this.data;
-    if (offset > data.length) throw domError("IndexSizeError", "The offset is larger than the data's length.");
-    const newNode = wrap(s, N.createText(s.idx, TEXT, data.slice(offset))) as Text;
-    const parent = parentOf(s, id);
-    if (parent !== 0) {
-      insertNode(newNode, wrap(s, parent)!, nextOf(s, id));
-      if (s.ranges !== null) rangeHooks.split?.(s, id, offset, newNode[kId], parent, 0);
-    }
-    replaceData(this, offset, data.length - offset, "");
-    return newNode;
+    return splitText(this, u32(offset));
   }
 
   get wholeText(): string {
@@ -148,6 +136,22 @@ export class Text extends CharacterData {
     for (let n = first; n !== 0 && isText(n); n = nextOf(s, n)) out += N.getData(s.idx, n);
     return out;
   }
+}
+
+/** "Split a Text node" at `offset`. Returns the new node holding the rest of the data. */
+export function splitText(node: Node, offset: number): Text {
+  const s = node[kState];
+  const id = node[kId];
+  const data = N.getData(s.idx, id);
+  if (offset > data.length) throw domError("IndexSizeError", "The offset is larger than the data's length.");
+  const newNode = wrap(s, N.createText(s.idx, TEXT, data.slice(offset))) as Text;
+  const parent = parentOf(s, id);
+  if (parent !== 0) {
+    insertNode(newNode, wrap(s, parent)!, nextOf(s, id));
+    if (s.ranges !== null) rangeHooks.split?.(s, id, offset, newNode[kId], parent, indexOf(s, id));
+  }
+  replaceData(node, offset, data.length - offset, "");
+  return newNode;
 }
 
 export class CDATASection extends Text {

@@ -52,13 +52,14 @@ import {
 } from "./element.ts";
 import { assertAttributeLocalName, assertElementLocalName, isValidDoctypeName, validateAndExtract } from "./names.ts";
 import { isXmlName } from "./xmlnames.ts";
+import type { Range } from "./range.ts";
 
 const kImplementation = Symbol("implementation");
 const kChildren = Symbol("children");
 
 /** Factories for interfaces defined in modules that depend on this one. */
 export const factories: {
-  createRange: ((doc: Document) => unknown) | null;
+  createRange: ((doc: Document) => Range) | null;
   createNodeIterator: ((root: Node, whatToShow: number, filter: unknown) => unknown) | null;
   createTreeWalker: ((root: Node, whatToShow: number, filter: unknown) => unknown) | null;
   evaluate: ((expression: string, contextNode: Node, resolver: unknown, type: number, result: unknown) => unknown) | null;
@@ -278,7 +279,7 @@ export class Document extends Node {
     throw domError("NotSupportedError", "Events are not supported.");
   }
 
-  createRange(): unknown {
+  createRange(): Range {
     if (factories.createRange === null) throw domError("NotSupportedError", "Range is not available.");
     return factories.createRange(this);
   }
