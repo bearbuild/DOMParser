@@ -1,0 +1,226 @@
+//! XML parsing: uppsala's pull events built straight into the arena.
+
+use crate::atoms::{self, NS_XMLNS};
+use crate::dom::{Doc, CDATA, COMMENT, DOC_NODE, TEXT};
+use std::borrow::Cow;
+use uppsala::{PullEvent, PullParser, XmlError};
+
+pub struct ParseError {
+    pub message: String,
+    pub line: u32,
+    pub column: u32,
+}
+
+impl From<XmlError> for ParseError {
+    fn from(e: XmlError) -> Self {
+        let (message, line, column) = match e {
+            XmlError::WellFormedness(e) => (e.message, e.line, e.column),
+            XmlError::Namespace(e) => (e.message, e.line, e.column),
+            XmlError::Parse(e) => (e.message, e.line, e.column),
+            XmlError::UnexpectedEof => ("unexpected end of input".to_string(), 0, 0),
+            other => (other.to_string(), 0, 0),
+        };
+        ParseError { message, line: line as u32, column: column as u32 }
+    }
+}
+
+pub fn parse_document(input: &str) -> Result<Doc, ParseError> {
+    let mut doc = Doc::new(false);
+    build(input, &mut doc, DOC_NODE, false)?;
+    Ok(doc)
+}
+
+const WRAPPER: &str = "domparser-fragment-context";
+
+/// Parses `input` as element content into a new fragment of `doc`. `namespaces` are the
+/// `(prefix, uri)` bindings in scope at the context element; an empty prefix is the default.
+pub fn parse_fragment(doc: &mut Doc, namespaces: &[(String, String)], input: &str) -> Result<u32, ParseError> {
+    let mut wrapped = String::with_capacity(input.len() + 128);
+    wrapped.push('<');
+    wrapped.push_str(WRAPPER);
+    for (prefix, uri) in namespaces {
+        if prefix == "xml" || prefix == "xmlns" || (uri.is_empty() && !prefix.is_empty()) {
+            continue;
+        }
+        wrapped.push_str(if prefix.is_empty() { " xmlns" } else { " xmlns:" });
+        wrapped.push_str(prefix);
+        wrapped.push_str("=\"");
+        crate::serialize::escape_attr_xml(uri, &mut wrapped);
+        wrapped.push('"');
+    }
+    wrapped.push('>');
+    let offset = wrapped.len();
+    wrapped.push_str(input);
+    wrapped.push_str("</");
+    wrapped.push_str(WRAPPER);
+    wrapped.push('>');
+    let frag = doc.create_fragment();
+    match build(&wrapped, doc, frag, true) {
+        Ok(()) => Ok(frag),
+        Err(mut e) => {
+            doc.free_subtree(frag);
+            if e.line == 1 {
+                e.column = e.column.saturating_sub(offset as u32);
+            }
+            Err(e)
+        }
+    }
+}
+
+fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool) -> Result<(), ParseError> {
+    let mut parent = root;
+    // In fragment mode the wrapper element stands for `root` itself.
+    let mut depth: i32 = if wrapper { -1 } else { 0 };
+    let mut closed = false;
+    for event in PullParser::new(input) {
+        let event = event?;
+        if closed && !matches!(event, PullEvent::EndNamespace) {
+            return Err(ParseError { message: "unexpected content after the end of the fragment".into(), line: 0, column: 0 });
+        }
+        match event {
+            PullEvent::StartElement { name, attributes, namespace_declarations, byte_start, byte_end, .. } => {
+                depth += 1;
+                if depth == 0 {
+                    continue;
+                }
+                let q = atoms::qname_str(name.namespace_uri.as_deref().unwrap_or(""), name.prefix.as_deref().unwrap_or(""), &name.local_name);
+                let el = doc.create_element(q);
+                let mut ns = namespace_declarations.iter();
+                let mut plain = attributes.iter();
+                let push_ns = |doc: &mut Doc, d: &(Cow<str>, Cow<str>)| {
+                    let q = if d.0.is_empty() { atoms::qname(NS_XMLNS, 0, atoms::A_XMLNS) } else { atoms::qname(NS_XMLNS, atoms::A_XMLNS, atoms::intern(&d.0)) };
+                    doc.push_attr(el, q, &d.1);
+                };
+                let push_plain = |doc: &mut Doc, a: &uppsala::Attribute| {
+                    let q = atoms::qname_str(a.name.namespace_uri.as_deref().unwrap_or(""), a.name.prefix.as_deref().unwrap_or(""), &a.name.local_name);
+                    doc.push_attr(el, q, &a.value);
+                };
+                if !namespace_declarations.is_empty() && !attributes.is_empty() {
+                    // The parser reports declarations and attributes separately; the source tag has their order.
+                    for is_ns in source_attr_order(&input[byte_start..byte_end]) {
+                        if is_ns {
+                            if let Some(d) = ns.next() {
+                                push_ns(doc, d);
+                            }
+                        } else if let Some(a) = plain.next() {
+                            push_plain(doc, a);
+                        }
+                    }
+                }
+                for d in ns {
+                    push_ns(doc, d);
+                }
+                for a in plain {
+                    push_plain(doc, a);
+                }
+                doc.append(parent, el);
+                parent = el;
+            }
+            PullEvent::EndElement { .. } => {
+                depth -= 1;
+                if depth < 0 {
+                    closed = true;
+                    continue;
+                }
+                parent = doc.node(parent).parent;
+            }
+            PullEvent::Text { content, .. } => {
+                if parent == DOC_NODE || content.is_empty() {
+                    continue;
+                }
+                let last = doc.node(parent).last_child;
+                if last != 0 && doc.kind(last) == TEXT {
+                    doc.text_mut(last).push_str(&content);
+                } else {
+                    let t = doc.create_text(TEXT, content.into_owned());
+                    doc.append(parent, t);
+                }
+            }
+            PullEvent::CData { content, .. } => {
+                let t = doc.create_text(CDATA, content.into_owned());
+                doc.append(parent, t);
+            }
+            PullEvent::Comment { content, .. } => {
+                let c = doc.create_text(COMMENT, content.into_owned());
+                doc.append(parent, c);
+            }
+            PullEvent::ProcessingInstruction { pi, .. } => {
+                let p = doc.create_pi(atoms::intern(&pi.target), pi.data.map(Cow::into_owned).unwrap_or_default());
+                doc.append(parent, p);
+            }
+            PullEvent::Doctype(raw) => {
+                let (name, public_id, system_id) = parse_doctype(&raw);
+                let d = doc.create_doctype(atoms::intern(name), public_id, system_id);
+                doc.append(parent, d);
+            }
+            PullEvent::XmlDeclaration(_) | PullEvent::StartNamespace { .. } | PullEvent::EndNamespace => {}
+        }
+    }
+    Ok(())
+}
+
+/// For each attribute written in a well-formed start tag, whether it is a namespace declaration.
+fn source_attr_order(tag: &str) -> Vec<bool> {
+    let b = tag.as_bytes();
+    let ws = |c: u8| matches!(c, b' ' | b'\t' | b'\n' | b'\r');
+    let mut i = 1;
+    while i < b.len() && !ws(b[i]) && b[i] != b'>' && b[i] != b'/' {
+        i += 1;
+    }
+    let mut out = Vec::new();
+    loop {
+        while i < b.len() && ws(b[i]) {
+            i += 1;
+        }
+        if i >= b.len() || b[i] == b'>' || b[i] == b'/' {
+            return out;
+        }
+        let start = i;
+        while i < b.len() && b[i] != b'=' && !ws(b[i]) {
+            i += 1;
+        }
+        let name = &tag[start..i];
+        out.push(name == "xmlns" || name.starts_with("xmlns:"));
+        while i < b.len() && b[i] != b'"' && b[i] != b'\'' {
+            i += 1;
+        }
+        if i >= b.len() {
+            return out;
+        }
+        let quote = b[i];
+        i += 1;
+        while i < b.len() && b[i] != quote {
+            i += 1;
+        }
+        i += 1;
+    }
+}
+
+/// Name, public identifier and system identifier of a well-formed `<!DOCTYPE ...>`.
+fn parse_doctype(raw: &str) -> (&str, &str, &str) {
+    let s = raw.trim_start();
+    let s = s.strip_prefix("<!DOCTYPE").unwrap_or(s).trim_start();
+    let end = s.find(|c: char| c.is_ascii_whitespace() || c == '[' || c == '>').unwrap_or(s.len());
+    let name = &s[..end];
+    let rest = s[end..].trim_start();
+    fn quoted(s: &str) -> (&str, &str) {
+        let s = s.trim_start();
+        match s.chars().next() {
+            Some(q @ ('"' | '\'')) => match s[1..].find(q) {
+                Some(end) => (&s[1..1 + end], &s[end + 2..]),
+                None => ("", ""),
+            },
+            _ => ("", s),
+        }
+    }
+    if let Some(r) = rest.strip_prefix("PUBLIC") {
+        let (public_id, r) = quoted(r);
+        let (system_id, _) = quoted(r);
+        (name, public_id, system_id)
+    } else if let Some(r) = rest.strip_prefix("SYSTEM") {
+        let (system_id, _) = quoted(r);
+        (name, "", system_id)
+    } else {
+        (name, "", "")
+    }
+}
