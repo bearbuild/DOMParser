@@ -182,6 +182,8 @@ function adopt(node: Node): void {
 }
 export { adopt as registerWrapper };
 
+Object.defineProperty(CharacterData.prototype, Symbol.unscopables, { value: Object.assign(Object.create(null), { before: true, after: true, replaceWith: true, remove: true }), configurable: true });
+
 ctors[TEXT] = Text as never;
 ctors[CDATA] = CDATASection as never;
 ctors[COMMENT] = Comment as never;

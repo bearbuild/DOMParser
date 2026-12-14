@@ -50,16 +50,19 @@ async function discover(): Promise<string[]> {
 }
 
 async function runOne(rel: string): Promise<Result> {
-  const proc = Bun.spawn(["bun", path.join(import.meta.dir, "run-one.ts"), rel], { stdout: "pipe", stderr: "pipe", cwd: ROOT });
+  const resultFile = path.join(os.tmpdir(), `wpt-${process.pid}-${Math.random().toString(36).slice(2)}.json`);
+  const proc = Bun.spawn(["bun", path.join(import.meta.dir, "run-one.ts"), rel, resultFile], { stdout: "pipe", stderr: "pipe", cwd: ROOT });
   const timer = setTimeout(() => proc.kill(), 30_000);
   const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
   await proc.exited;
   clearTimeout(timer);
-  const marker = stdout.lastIndexOf("@@RESULT@@");
-  if (marker < 0) {
+  const file = Bun.file(resultFile);
+  if (!(await file.exists())) {
     return { status: proc.signalCode !== null ? "TIMEOUT" : "CRASH", message: stderr.trim().split("\n").slice(-6).join("\n") || stdout.slice(-400), tests: [] };
   }
-  return JSON.parse(stdout.slice(marker + 10)) as Result;
+  const result = (await file.json()) as Result;
+  await file.delete();
+  return result;
 }
 
 const all = await discover();
@@ -124,7 +127,7 @@ console.log(`${pass} of ${pass + fail} subtests pass (${((100 * pass) / Math.max
 
 if (update) {
   // Keep expectations for files outside this run's filter.
-  const merged = { ...expected };
+  const merged = Object.fromEntries(Object.entries(expected).filter(([rel]) => skipReason(rel) === undefined && all.includes(rel)));
   for (const rel of runnable) {
     if (actual[rel] !== undefined) merged[rel] = actual[rel];
     else delete merged[rel];

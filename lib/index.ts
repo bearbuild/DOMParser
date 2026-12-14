@@ -8,17 +8,19 @@ import { Attr, DOMTokenList, Element, HTMLCollection, NamedNodeMap, SVGAnimatedS
 import { CSSStyleDeclaration } from "./style.ts";
 import { DOMImplementation, Document, DocumentFragment, DocumentType, XMLDocument, getDefaultDocument } from "./document.ts";
 import { DOMParser, XMLSerializer } from "./parser.ts";
+import { NodeFilter, NodeIterator, TreeWalker } from "./traversal.ts";
 
 export { Node, NodeList, CharacterData, Text, CDATASection, Comment, ProcessingInstruction };
 export { Element, Attr, NamedNodeMap, HTMLCollection, DOMTokenList, CSSStyleDeclaration, SVGAnimatedString };
 export { Document, XMLDocument, DocumentType, DocumentFragment, DOMImplementation, DOMParser, XMLSerializer };
+export { NodeFilter, NodeIterator, TreeWalker };
 export type { DOMParserSupportedType } from "./parser.ts";
 
 export const { HTMLElement, HTMLUnknownElement, HTMLTemplateElement } = htmlInterfaces;
 export const { SVGElement, SVGGraphicsElement, SVGGeometryElement, SVGSVGElement, SVGPathElement } = svgInterfaces;
 
 /** Every interface this package implements, keyed by its global name. */
-export const globals = {
+export const globals: Record<string, unknown> = {
   Node,
   NodeList,
   CharacterData,
@@ -41,6 +43,9 @@ export const globals = {
   DOMImplementation,
   DOMParser,
   XMLSerializer,
+  NodeFilter,
+  NodeIterator,
+  TreeWalker,
   ...htmlInterfaces,
   ...svgInterfaces,
 };

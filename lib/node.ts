@@ -16,6 +16,7 @@ import {
   N,
   PI,
   TEXT,
+  atomOf,
   atomStr,
   childCount,
   domError,
@@ -41,6 +42,7 @@ import {
 import { EventTarget } from "./events.ts";
 
 const kChildNodes = Symbol("childNodes");
+const HREF = atomOf("href");
 
 /** Callbacks that keep live ranges and node iterators in step with mutations. Set by range.ts and traversal.ts. */
 export const hooks: {
@@ -111,7 +113,17 @@ export class Node extends EventTarget {
   }
 
   get baseURI(): string {
-    return this[kState].url;
+    const s = this[kState];
+    // The document base URL: the first <base href> in an HTML document, else the document's URL.
+    if (s.isHtml) {
+      const base = N.querySelector(s.idx, DOC_NODE, "base[href]");
+      if (base > 0) {
+        try {
+          return new URL(N.getAttr(s.idx, base, HREF) ?? "", s.url).href;
+        } catch {}
+      }
+    }
+    return s.url;
   }
 
   get isConnected(): boolean {
@@ -143,12 +155,12 @@ export class Node extends EventTarget {
   }
 
   get childNodes(): NodeList {
-    return (this[kChildNodes] ??= new NodeList(INTERNAL, this[kState], () => {
+    return (this[kChildNodes] ??= liveProxy(new NodeList(INTERNAL, this[kState], () => {
       const s = this[kState];
       const ids: number[] = [];
       for (let c = firstOf(s, this[kId]); c !== 0; c = nextOf(s, c)) ids.push(c);
       return [s, ids];
-    }));
+    })));
   }
 
   get firstChild(): Node | null {
@@ -573,8 +585,15 @@ export function adoptInto(node: Node, dst: DocState): void {
       setWrap(dst, pairs[i + 1]!, w);
     }
   }
+  // Iterators follow their nodes: both documents now share one registry.
+  if (src.iterators !== null) dst.iterators = src.iterators = mergeSets(src.iterators, dst.iterators);
   src.version++;
   dst.version++;
+}
+
+function mergeSets<T>(a: Set<T>, b: Set<T> | null): Set<T> {
+  if (b !== null && b !== a) for (const x of b) a.add(x);
+  return a;
 }
 
 /** "Insert" `node` into `parent` before the child with id `before` (0 appends). No validation. */
@@ -688,9 +707,9 @@ const kList = Symbol("list");
 type Snapshot = [DocState, number[]];
 
 /**
- * Live lists recompute lazily when their document's mutation counter moves. Index access on
- * live lists goes through getters installed on the prototype as lists grow, which keeps
- * `list[i]` at plain property-access speed; a static list holds its items as own properties.
+ * Live lists recompute lazily when their document's mutation counter moves. A live list is
+ * wrapped in a proxy so that `list[i]` and the list's own property keys track the tree, as
+ * WebIDL requires; a static list holds its items as own properties and needs no proxy.
  */
 export class NodeList {
   declare [kList]: { s: DocState; version: number; compute: (() => Snapshot) | null; ids: number[] };
@@ -739,8 +758,92 @@ export class NodeList {
 Object.defineProperty(NodeList.prototype, Symbol.iterator, { value: NodeList.prototype.values, writable: true, configurable: true });
 Object.defineProperty(NodeList.prototype, Symbol.toStringTag, { value: "NodeList", configurable: true });
 
+/** A canonical array index ("0", "17"), or -1. */
+export function toIndex(p: string): number {
+  const length = p.length;
+  if (length === 0 || length > 10) return -1;
+  const first = p.charCodeAt(0);
+  if (first < 48 || first > 57 || (first === 48 && length > 1)) return -1;
+  for (let i = 1; i < length; i++) {
+    const ch = p.charCodeAt(i);
+    if (ch < 48 || ch > 57) return -1;
+  }
+  const n = +p;
+  return n < 4294967295 ? n : -1;
+}
+
+/** Names a collection exposes as properties besides its indices. */
+export const kNames = Symbol("names");
+interface Indexed {
+  readonly length: number;
+  item(index: number): unknown;
+  [kNames]?: () => string[];
+  namedItem?: (name: string) => unknown;
+}
+
+const liveHandler: ProxyHandler<Indexed> = {
+  get(target, prop) {
+    if (typeof prop === "string") {
+      const i = toIndex(prop);
+      if (i >= 0) return target.item(i) ?? undefined;
+      if (target[kNames] !== undefined && !(prop in target)) return target.namedItem!(prop) ?? undefined;
+    }
+    return Reflect.get(target, prop, target);
+  },
+  set(target, prop, value) {
+    if (typeof prop === "string" && toIndex(prop) >= 0) return false;
+    if (typeof prop === "string" && target[kNames] !== undefined && !(prop in target) && target[kNames]().includes(prop)) return false;
+    return Reflect.set(target, prop, value, target);
+  },
+  has(target, prop) {
+    if (typeof prop === "string") {
+      const i = toIndex(prop);
+      if (i >= 0) return i < target.length;
+      if (target[kNames]?.().includes(prop)) return true;
+    }
+    return Reflect.has(target, prop);
+  },
+  ownKeys(target) {
+    const keys: (string | symbol)[] = [];
+    for (let i = 0, n = target.length; i < n; i++) keys.push(String(i));
+    if (target[kNames] !== undefined) for (const name of target[kNames]()) if (!keys.includes(name)) keys.push(name);
+    for (const k of Reflect.ownKeys(target)) if (!keys.includes(k)) keys.push(k);
+    return keys;
+  },
+  getOwnPropertyDescriptor(target, prop) {
+    if (typeof prop === "string") {
+      const i = toIndex(prop);
+      if (i >= 0) {
+        const value = target.item(i);
+        return value === null || value === undefined ? undefined : { value, writable: false, enumerable: true, configurable: true };
+      }
+      if (target[kNames] !== undefined && !Reflect.has(target, prop) && target[kNames]().includes(prop)) {
+        return { value: target.namedItem!(prop), writable: false, enumerable: false, configurable: true };
+      }
+    }
+    return Reflect.getOwnPropertyDescriptor(target, prop);
+  },
+  defineProperty(target, prop, descriptor) {
+    if (typeof prop === "string" && toIndex(prop) >= 0) return false;
+    if (typeof prop === "string" && target[kNames] !== undefined && !Reflect.has(target, prop) && target[kNames]().includes(prop)) return false;
+    return Reflect.defineProperty(target, prop, descriptor);
+  },
+  deleteProperty(target, prop) {
+    if (typeof prop === "string") {
+      const i = toIndex(prop);
+      if (i >= 0) return i >= target.length;
+      if (target[kNames] !== undefined && !Reflect.has(target, prop) && target[kNames]().includes(prop)) return false;
+    }
+    return Reflect.deleteProperty(target, prop);
+  },
+};
+
+export function liveProxy<T extends Indexed>(target: T): T {
+  return new Proxy(target, liveHandler as ProxyHandler<T>);
+}
+
 let indexGetters = 0;
-/** Makes sure `proto[0..n)` are live index getters. Shared by every live list class. */
+/** Makes sure `proto[0..n)` are index getters. Used by DOMTokenList, whose indices are rarely read. */
 export function ensureIndexGetters(protos: object[], n: number): void {
   for (; indexGetters < n; indexGetters++) {
     const i = indexGetters;
@@ -755,8 +858,8 @@ export function ensureIndexGetters(protos: object[], n: number): void {
     }
   }
 }
-/** Prototypes of every class with live indexed access. */
-export const liveListProtos: object[] = [NodeList.prototype];
+/** Prototypes of the classes that use index getters. */
+export const liveListProtos: object[] = [];
 
 function listIds(list: NodeList): number[] {
   const l = list[kList];
@@ -767,7 +870,6 @@ function listIds(list: NodeList): number[] {
       l.ids = ids;
       l.version = s.version;
     }
-    if (l.ids.length > indexGetters) ensureIndexGetters(liveListProtos, l.ids.length + 16);
   }
   return l.ids;
 }

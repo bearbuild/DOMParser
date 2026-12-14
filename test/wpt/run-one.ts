@@ -5,10 +5,13 @@
 // Usage: bun test/wpt/run-one.ts <path relative to the wpt checkout>
 
 import vm from "node:vm";
+import fs from "node:fs";
 import path from "node:path";
-import { DOMParser, defaultDocument, globals } from "../../lib/index.ts";
+import { DOMParser, globals } from "../../lib/index.ts";
+import { setDefaultDocument } from "../../lib/document.ts";
 import { kState } from "../../lib/internals.ts";
 import type { Document } from "../../lib/document.ts";
+import type { Element } from "../../lib/element.ts";
 
 const WPT = path.resolve(import.meta.dir, "../../vendor/wpt");
 const rel = process.argv[2]!;
@@ -25,7 +28,9 @@ let finished = false;
 function finish(): void {
   if (finished) return;
   finished = true;
-  process.stdout.write(`\n@@RESULT@@${JSON.stringify(out)}\n`);
+  // A file when asked: a large result written to a pipe can be cut off by the exit.
+  if (process.argv[3] !== undefined) fs.writeFileSync(process.argv[3], JSON.stringify(out));
+  else process.stdout.write(`\n@@RESULT@@${JSON.stringify(out)}\n`);
   process.exit(0);
 }
 
@@ -49,6 +54,7 @@ g.parent = globalThis;
 g.top = globalThis;
 g.frames = globalThis;
 g.location = { href: url, origin: "http://web-platform.test", protocol: "http:", host: "web-platform.test", hostname: "web-platform.test", pathname: `/${rel}`, search: "", hash: "", toString: () => url };
+g.requestAnimationFrame = (cb: (t: number) => void) => setTimeout(() => cb(performance.now()), 0);
 g.GLOBAL = { isWindow: () => true, isWorker: () => false, isShadowRealm: () => false };
 run(await read(path.join(WPT, "resources/testharness.js")), "testharness.js");
 
@@ -80,7 +86,7 @@ if (/\.(any|window)\.js$/.test(rel)) {
   const source = await read(file);
   const type = /\.(xhtml|xht)$/.test(rel) ? "application/xhtml+xml" : /\.svg$/.test(rel) ? "image/svg+xml" : /\.xml$/.test(rel) ? "application/xml" : "text/html";
   doc = new DOMParser().parseFromString(source, type);
-  for (const el of doc.querySelectorAll("script")) {
+  for (const el of doc.querySelectorAll("script") as Iterable<Element>) {
     const scriptType = (el.getAttribute("type") ?? "").toLowerCase();
     if (scriptType !== "" && !/^(text|application)\/(java|ecma)script$/.test(scriptType) && scriptType !== "module") continue;
     const src = el.getAttribute("src") ?? el.getAttributeNS("http://www.w3.org/1999/xlink", "href");
@@ -90,9 +96,74 @@ if (/\.(any|window)\.js$/.test(rel)) {
   }
 }
 doc[kState].url = url;
-defaultDocument()[kState].url = url;
+setDefaultDocument(doc);
 g.document = doc;
+// Window named access: elements with an id are reachable as globals.
+for (const el of doc.querySelectorAll("[id]") as Iterable<Element>) {
+  const id = el.id;
+  if (id !== "" && !(id in globalThis)) Object.defineProperty(globalThis, id, { get: () => doc.getElementById(id) ?? undefined, set(v) { Object.defineProperty(globalThis, id, { value: v, writable: true, configurable: true }); }, configurable: true });
+}
 
+// ---- iframe emulation ----
+// Many tests load a fixture through an iframe and only use its contentDocument. That needs no
+// browsing context to emulate: parse the file, hand back the document, fire load.
+const HTMLIFrameElement = globals.HTMLIFrameElement as { prototype: object };
+const frameDocs = new WeakMap<object, Document>();
+const frameWindows = new WeakMap<object, object>();
+const windowOf = new WeakMap<object, object>();
+const loaded = new WeakSet<object>();
+const typeOf = (p: string) => (/\.(xhtml|xht)$/.test(p) ? "application/xhtml+xml" : /\.svg$/.test(p) ? "image/svg+xml" : /\.xml$/.test(p) ? "application/xml" : "text/html");
+function frameDocument(frame: Element): Document {
+  let d = frameDocs.get(frame);
+  if (d === undefined) {
+    const src = frame.getAttribute("src") ?? "";
+    const target = src === "" || src.startsWith("about:") ? null : resolve(src);
+    const text = target === null ? "<!DOCTYPE html><html><head></head><body></body></html>" : fs.existsSync(target) ? fs.readFileSync(target, "utf8") : "<!DOCTYPE html>";
+    setDefaultDocument(undefined);
+    d = new DOMParser().parseFromString(text, target === null ? "text/html" : typeOf(target.split(/[?#]/)[0]!));
+    setDefaultDocument(doc);
+    d[kState].url = target === null ? "about:blank" : new URL(src, url).href;
+    frameDocs.set(frame, d);
+    const w = Object.create(globalThis) as Record<string, unknown>;
+    Object.assign(w, { document: d, window: w, self: w, parent: globalThis, top: globalThis, frameElement: frame, location: { href: d[kState].url, hash: new URL(d[kState].url).hash } });
+    frameWindows.set(frame, w);
+    windowOf.set(d, w);
+  }
+  return d;
+}
+Object.defineProperty(HTMLIFrameElement.prototype, "contentDocument", { get(this: Element) { return frameDocument(this); }, configurable: true });
+Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", { get(this: Element) { frameDocument(this); return frameWindows.get(this); }, configurable: true });
+Object.defineProperty(globals.Document as { prototype: object }, "prototype", {});
+Object.defineProperty((globals.Document as { prototype: object }).prototype, "defaultView", { get(this: Document) { return this === doc ? globalThis : (windowOf.get(this) ?? null); }, configurable: true });
+for (let i = 0; i < 8; i++) {
+  Object.defineProperty(globalThis, i, { get: () => { const f = (doc.querySelectorAll("iframe") as unknown as Element[])[i]; return f === undefined ? undefined : (frameDocument(f), frameWindows.get(f)); }, configurable: true });
+}
+function loadFrames(): void {
+  for (const frame of doc.querySelectorAll("iframe") as Iterable<Element>) {
+    if (loaded.has(frame)) continue;
+    loaded.add(frame);
+    frameDocument(frame);
+    const event = new Event("load");
+    Object.defineProperty(event, "target", { value: frame });
+    Object.defineProperty(event, "currentTarget", { value: frame });
+    const handler = (frame as unknown as { onload?: unknown }).onload;
+    try {
+      if (typeof handler === "function") handler.call(frame, event);
+      else if (frame.hasAttribute("onload")) vm.runInThisContext(frame.getAttribute("onload")!);
+      frame.dispatchEvent(event);
+    } catch (e) {
+      out.status = "ERROR";
+      out.message = `iframe onload: ${(e as Error)?.stack ?? e}`;
+    }
+  }
+}
+
+process.on("beforeExit", () => {
+  // The event loop drained with tests still pending: nothing will ever complete them.
+  out.status = "TIMEOUT";
+  out.message = "tests never completed (waiting on something this environment does not provide)";
+  finish();
+});
 process.on("uncaughtException", (e) => {
   out.status = "ERROR";
   out.message = `uncaught: ${(e as Error)?.stack ?? e}`;
@@ -114,8 +185,10 @@ for (const s of scripts) {
   }
 }
 
+loadFrames();
+for (const delay of [0, 1, 5, 20, 60, 150]) setTimeout(loadFrames, delay);
 doc.dispatchEvent(new Event("DOMContentLoaded"));
-globalThis.dispatchEvent(new Event("load"));
+(globalThis as unknown as EventTarget).dispatchEvent(new Event("load"));
 if (typeof g.onload === "function") (g.onload as (e: Event) => void)(new Event("load"));
 if (out.status === "ERROR") {
   // Report whatever subtests completed alongside the harness error.

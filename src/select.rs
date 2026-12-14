@@ -59,8 +59,10 @@ impl ToCss for Value {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum PseudoClass {
+    /// `:lang()` with its language ranges, lowercased.
+    Lang(Vec<String>),
     AnyLink,
     Link,
     /// Parses, never matches: there is no user, history or focus here.
@@ -84,6 +86,7 @@ impl selectors::parser::NonTSPseudoClass for PseudoClass {
 impl ToCss for PseudoClass {
     fn to_css<W: fmt::Write>(&self, dest: &mut W) -> fmt::Result {
         dest.write_str(match self {
+            PseudoClass::Lang(_) => ":lang()",
             PseudoClass::AnyLink => ":any-link",
             PseudoClass::Link => ":link",
             PseudoClass::Never => ":hover",
@@ -141,6 +144,27 @@ impl<'i> selectors::parser::Parser<'i> for Parser {
         true
     }
 
+    // Shadow-tree selectors are valid syntax. With no shadow trees they match nothing.
+    fn parse_slotted(&self) -> bool {
+        true
+    }
+
+    fn parse_part(&self) -> bool {
+        true
+    }
+
+    fn parse_host(&self) -> bool {
+        true
+    }
+
+    fn parse_non_ts_functional_pseudo_class(&self, name: &str, parser: &mut CssParser<'i>, _after_part: bool) -> Result<PseudoClass, ParseError<Self::Error>> {
+        if !name.eq_ignore_ascii_case("lang") {
+            return Err(ParseError::custom(SelectorParseErrorKind::UnsupportedPseudoClassOrElement));
+        }
+        let ranges = parser.parse_comma_separated(|p| Ok(p.expect_ident_or_string()?.as_ref().to_ascii_lowercase()))?;
+        Ok(PseudoClass::Lang(ranges))
+    }
+
     fn parse_non_ts_pseudo_class(&self, name: &str) -> Result<PseudoClass, ParseError<Self::Error>> {
         Ok(match &*name.to_ascii_lowercase() {
             "any-link" => PseudoClass::AnyLink,
@@ -195,6 +219,68 @@ impl<'a> El<'a> {
                 return Some(El { doc: self.doc, id: n });
             }
         }
+    }
+}
+
+impl<'a> El<'a> {
+    fn html_local(&self) -> Option<&'static str> {
+        self.is_html().then(|| atoms::atom_str(self.name().local))
+    }
+
+    fn has_attr(&self, name: &str) -> bool {
+        atoms::lookup(name).is_some_and(|a| self.doc.attr(self.id, a).is_some())
+    }
+
+    /// The element's language: the nearest `xml:lang`, or `lang` in no namespace, on it or an ancestor.
+    fn language(&self) -> Option<&'a str> {
+        let mut cur = Some(*self);
+        while let Some(e) = cur {
+            let doc: &'a Doc = e.doc;
+            if let Some(i) = doc.attr_index_ns(e.id, atoms::NS_XML, atoms::A_LANG) {
+                return Some(&doc.attrs(e.id)[i].value);
+            }
+            if let Some(v) = doc.attr(e.id, atoms::A_LANG) {
+                return Some(v);
+            }
+            cur = selectors::Element::parent_element(&e);
+        }
+        None
+    }
+
+    fn can_be_disabled(&self) -> bool {
+        matches!(self.html_local(), Some("button" | "input" | "select" | "textarea" | "optgroup" | "option" | "fieldset"))
+    }
+
+    /// The HTML Standard's "actually disabled".
+    fn is_disabled(&self) -> bool {
+        if self.has_attr("disabled") {
+            return true;
+        }
+        let local = self.html_local();
+        if local == Some("option") {
+            return selectors::Element::parent_element(self).is_some_and(|p| p.html_local() == Some("optgroup") && p.has_attr("disabled"));
+        }
+        if !matches!(local, Some("button" | "input" | "select" | "textarea" | "fieldset")) {
+            return false;
+        }
+        // A form control in a disabled fieldset is disabled, unless it sits in that fieldset's first legend.
+        let mut child = *self;
+        while let Some(parent) = selectors::Element::parent_element(&child) {
+            if parent.html_local() == Some("fieldset") && parent.has_attr("disabled") {
+                let mut first_legend = selectors::Element::first_element_child(&parent);
+                while let Some(l) = first_legend {
+                    if l.html_local() == Some("legend") {
+                        break;
+                    }
+                    first_legend = selectors::Element::next_sibling_element(&l);
+                }
+                if first_legend.map(|l| l.id) != Some(child.id) {
+                    return true;
+                }
+            }
+            child = parent;
+        }
+        false
     }
 }
 
@@ -281,11 +367,15 @@ impl<'a> selectors::Element for El<'a> {
         let local = atoms::atom_str(self.name().local);
         let has = |name: &str| atoms::lookup(name).is_some_and(|a| self.doc.attr(self.id, a).is_some());
         match pc {
+            PseudoClass::Lang(ranges) => self.language().is_some_and(|lang| {
+                let lang = lang.to_ascii_lowercase();
+                ranges.iter().any(|r| !r.is_empty() && (lang == *r || (lang.starts_with(r.as_str()) && lang.as_bytes().get(r.len()) == Some(&b'-'))))
+            }),
             PseudoClass::AnyLink | PseudoClass::Link => self.is_link(),
             PseudoClass::Never => false,
             PseudoClass::Checked => self.is_html() && ((local == "input" && has("checked")) || (local == "option" && has("selected"))),
-            PseudoClass::Disabled => self.is_html() && matches!(local, "button" | "input" | "select" | "textarea" | "optgroup" | "option" | "fieldset") && has("disabled"),
-            PseudoClass::Enabled => self.is_html() && matches!(local, "button" | "input" | "select" | "textarea" | "optgroup" | "option" | "fieldset") && !has("disabled"),
+            PseudoClass::Disabled => self.can_be_disabled() && self.is_disabled(),
+            PseudoClass::Enabled => self.can_be_disabled() && !self.is_disabled(),
             PseudoClass::Defined => true,
         }
     }

@@ -2,7 +2,7 @@
 
 import { DOC_NODE, N, TEXT, domError, kId, kState, needArgs, qnameId } from "./internals.ts";
 import { type Node, assertNode } from "./node.ts";
-import { type Document, XMLDocument, makeDocument } from "./document.ts";
+import { type Document, XMLDocument, currentURL, makeDocument } from "./document.ts";
 
 const XML_TYPES = new Set(["text/xml", "application/xml", "application/xhtml+xml", "image/svg+xml"]);
 const PARSERERROR_NS = "http://www.mozilla.org/newlayout/xml/parsererror.xml";
@@ -12,6 +12,14 @@ export type DOMParserSupportedType = "text/html" | "text/xml" | "application/xml
 export class DOMParser {
   parseFromString(string: string, type: DOMParserSupportedType): Document {
     needArgs(arguments.length, 2, "DOMParser.parseFromString");
+    const doc = parse(`${string}`, `${type}`);
+    doc[kState].url = currentURL();
+    return doc;
+  }
+}
+
+function parse(string: string, type: string): Document {
+  {
     const input = `${string}`;
     const mime = `${type}`;
     if (mime === "text/html") return makeDocument(N.parseHtml(input), true, "text/html");

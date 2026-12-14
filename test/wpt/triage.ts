@@ -13,13 +13,15 @@ await Promise.all(
   Array.from({ length: os.availableParallelism() - 2 }, async () => {
     while (next < files.length) {
       const rel = files[next++]!;
-      const proc = Bun.spawn(["bun", path.join(import.meta.dir, "run-one.ts"), rel], { stdout: "pipe", stderr: "pipe", cwd: ROOT });
+      const resultFile = path.join(os.tmpdir(), `wpt-triage-${process.pid}-${Math.random().toString(36).slice(2)}.json`);
+      const proc = Bun.spawn(["bun", path.join(import.meta.dir, "run-one.ts"), rel, resultFile], { stdout: "pipe", stderr: "pipe", cwd: ROOT });
       const timer = setTimeout(() => proc.kill(), 30_000);
       const stdout = await new Response(proc.stdout).text();
       const stderr = await new Response(proc.stderr).text();
       await proc.exited;
       clearTimeout(timer);
-      const marker = stdout.lastIndexOf("@@RESULT@@");
+      const file = Bun.file(resultFile);
+      const marker = (await file.exists()) ? 0 : -1;
       const add = (message: string) => {
         const key = message.replace(/\d+/g, "N").replace(/"[^"]{0,80}"/g, '"…"').slice(0, 150);
         const g = groups.get(key) ?? { count: 0, files: new Set<string>() };
@@ -31,8 +33,10 @@ await Promise.all(
         add(`CRASH/TIMEOUT: ${stderr.trim().split("\n").slice(-2).join(" | ")}`);
         continue;
       }
-      const r = JSON.parse(stdout.slice(marker + 10)) as { status: string; message: string | null; tests: { status: string; message: string | null }[] };
+      void stdout;
+      const r = (await file.json()) as { status: string; message: string | null; tests: { status: string; message: string | null }[] };
       if (r.status !== "OK") add(`HARNESS ${r.status}: ${(r.message ?? "").split("\n")[0]}`);
+      await file.delete();
       for (const t of r.tests) if (t.status !== "PASS") add((t.message ?? t.status).split("\n")[0]!);
     }
   }),

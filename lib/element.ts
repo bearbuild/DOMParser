@@ -31,7 +31,7 @@ import {
   qnameId,
   wrap,
 } from "./internals.ts";
-import { Node, NodeList, adoptInto, assertNode, ensureIndexGetters, ensurePreInsertValidity, liveListProtos, nodesToNode, preInsert, removeNode, replaceAll, replaceChild, staticNodeList } from "./node.ts";
+import { Node, NodeList, adoptInto, assertNode, ensureIndexGetters, ensurePreInsertValidity, kNames, liveListProtos, liveProxy, nodesToNode, preInsert, removeNode, replaceAll, replaceChild, staticNodeList } from "./node.ts";
 import { after, before, nextElementSibling, previousElementSibling, replaceWith } from "./chardata.ts";
 import { assertAttributeLocalName, validateAndExtract } from "./names.ts";
 import { styleOf, type CSSStyleDeclaration } from "./style.ts";
@@ -46,7 +46,7 @@ const syntaxError = (selector: string) => domError("SyntaxError", `"${selector}"
 // ---- ParentNode, shared with Document and DocumentFragment ----
 
 export function childrenOf(node: Node & { [kChildren]?: HTMLCollection }): HTMLCollection {
-  return (node[kChildren] ??= new HTMLCollection(INTERNAL, node[kState], () => {
+  return (node[kChildren] ??= collection(node[kState], () => {
     const s = node[kState];
     const ids: number[] = [];
     for (let c = firstOf(s, node[kId]); c !== 0; c = nextOf(s, c)) if (kindOf(s, c) === ELEMENT) ids.push(c);
@@ -107,7 +107,7 @@ export function getElementsByTagName(self: Node, qualifiedName: string): HTMLCol
   const lower = asciiLower(qualifiedName);
   const all = qualifiedName === "*";
   const memo = new Map<number, boolean>();
-  return new HTMLCollection(INTERNAL, self[kState], () => {
+  return collection(self[kState], () => {
     const s = self[kState];
     const root = self[kId];
     const ids: number[] = [];
@@ -134,7 +134,7 @@ export function getElementsByTagNameNS(self: Node, namespace: string | null, loc
   const ns = namespace === null || namespace === undefined || namespace === "" ? null : `${namespace}`;
   localName = `${localName}`;
   const memo = new Map<number, boolean>();
-  return new HTMLCollection(INTERNAL, self[kState], () => {
+  return collection(self[kState], () => {
     const s = self[kState];
     const root = self[kId];
     const ids: number[] = [];
@@ -155,7 +155,7 @@ export function getElementsByTagNameNS(self: Node, namespace: string | null, loc
 
 export function getElementsByClassName(self: Node, classNames: string): HTMLCollection {
   classNames = `${classNames}`;
-  return new HTMLCollection(INTERNAL, self[kState], () => {
+  return collection(self[kState], () => {
     const s = self[kState];
     return [s, Array.from(N.elementsByClass(s.idx, self[kId], classNames))];
   });
@@ -503,6 +503,13 @@ export class Element extends Node {
   }
 }
 
+// Names that `with (element)` must not resolve to these methods.
+for (const [C, names] of [
+  [Element, ["slot", "before", "after", "replaceWith", "remove", "prepend", "append", "replaceChildren"]],
+] as const) {
+  Object.defineProperty(C.prototype, Symbol.unscopables, { value: Object.assign(Object.create(null), Object.fromEntries(names.map((n) => [n, true]))), configurable: true });
+}
+
 const ID = atomOf("id");
 const CLASS = atomOf("class");
 
@@ -774,11 +781,29 @@ export class HTMLCollection {
     return null;
   }
 
+  /** Supported property names: ids, and `name` attributes of HTML elements, in tree order. */
+  [kNames](): string[] {
+    const c = this[kColl];
+    const NAME = atomOf("name");
+    const names: string[] = [];
+    for (const id of collectionIds(this)) {
+      const elementId = N.getAttr(c.s.idx, id, ID);
+      if (elementId !== null && elementId !== "" && !names.includes(elementId)) names.push(elementId);
+      if (qinfo(nameOf(c.s, id)).ns !== NS_HTML) continue;
+      const name = N.getAttr(c.s.idx, id, NAME);
+      if (name !== null && name !== "" && !names.includes(name)) names.push(name);
+    }
+    return names;
+  }
+
   *[Symbol.iterator](): IterableIterator<Element> {
     for (let i = 0; i < collectionIds(this).length; i++) yield wrap(this[kColl].s, this[kColl].ids[i]!) as Element;
   }
 }
-liveListProtos.push(HTMLCollection.prototype);
+
+function collection(s: DocState, compute: () => Snapshot): HTMLCollection {
+  return liveProxy(new HTMLCollection(INTERNAL, s, compute));
+}
 
 function collectionIds(list: HTMLCollection): number[] {
   const c = list[kColl];
@@ -788,7 +813,6 @@ function collectionIds(list: HTMLCollection): number[] {
     c.ids = ids;
     c.version = s.version;
   }
-  ensureIndexGetters(liveListProtos, c.ids.length);
   return c.ids;
 }
 

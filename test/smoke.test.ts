@@ -64,7 +64,7 @@ test("parses HTML", () => {
   expect(doc.title).toBe("t");
   expect(doc.body!.innerHTML).toBe('<p class="a">hi<br>there</p>');
   expect(doc.body!.firstElementChild!.tagName).toBe("P");
-  expect(doc.body!.firstElementChild).toBeInstanceOf(globals.HTMLParagraphElement!);
+  expect(doc.body!.firstElementChild).toBeInstanceOf(globals.HTMLParagraphElement as typeof Element);
   expect(doc.doctype!.name).toBe("html");
   doc.body!.insertAdjacentHTML("beforeend", "<ul><li>1<li>2</ul>");
   expect(doc.querySelectorAll("li").length).toBe(2);

@@ -76,6 +76,7 @@ export function makeDocument(idx: number, isHtml: boolean, contentType: string, 
 
 function getElementById(root: Node, id: string): Element | null {
   const s = root[kState];
+  if (`${id}` === "") return null;
   return wrap(s, N.getElementById(s.idx, root[kId], `${id}`)) as Element | null;
 }
 
@@ -547,10 +548,24 @@ export class DOMImplementation {
 
 let defaultDocument: Document | undefined;
 /** The document that `new Text()`, `new Comment()` and `new DocumentFragment()` belong to. */
+/** The current document's URL, which documents made by DOMParser take. */
+export function currentURL(): string {
+  return defaultDocument === undefined ? "about:blank" : defaultDocument[kState].url;
+}
+
 export function getDefaultDocument(): Document {
   return (defaultDocument ??= makeDocument(N.createDocument(true), true, "text/html"));
 }
+/** Makes `doc` the document that constructors and parsers treat as the current one. */
+export function setDefaultDocument(doc: Document | undefined): void {
+  defaultDocument = doc;
+}
 defaults.state = () => getDefaultDocument()[kState];
+
+Object.defineProperty(DocumentType.prototype, Symbol.unscopables, { value: Object.assign(Object.create(null), { before: true, after: true, replaceWith: true, remove: true }), configurable: true });
+for (const C of [Document, DocumentFragment]) {
+  Object.defineProperty(C.prototype, Symbol.unscopables, { value: Object.assign(Object.create(null), { prepend: true, append: true, replaceChildren: true }), configurable: true });
+}
 
 ctors[DOCTYPE] = DocumentType as never;
 ctors[FRAGMENT] = DocumentFragment as never;
