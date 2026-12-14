@@ -9,11 +9,13 @@ import { CSSStyleDeclaration } from "./style.ts";
 import { DOMImplementation, Document, DocumentFragment, DocumentType, XMLDocument, getDefaultDocument } from "./document.ts";
 import { DOMParser, XMLSerializer } from "./parser.ts";
 import { NodeFilter, NodeIterator, TreeWalker } from "./traversal.ts";
+import { XPathEvaluator, XPathExpression, XPathResult } from "./xpath.ts";
 
 export { Node, NodeList, CharacterData, Text, CDATASection, Comment, ProcessingInstruction };
 export { Element, Attr, NamedNodeMap, HTMLCollection, DOMTokenList, CSSStyleDeclaration, SVGAnimatedString };
 export { Document, XMLDocument, DocumentType, DocumentFragment, DOMImplementation, DOMParser, XMLSerializer };
 export { NodeFilter, NodeIterator, TreeWalker };
+export { XPathEvaluator, XPathExpression, XPathResult };
 export type { DOMParserSupportedType } from "./parser.ts";
 
 export const { HTMLElement, HTMLUnknownElement, HTMLTemplateElement } = htmlInterfaces;
@@ -46,6 +48,9 @@ export const globals: Record<string, unknown> = {
   NodeFilter,
   NodeIterator,
   TreeWalker,
+  XPathEvaluator,
+  XPathExpression,
+  XPathResult,
   ...htmlInterfaces,
   ...svgInterfaces,
 };
