@@ -562,6 +562,20 @@ export function ensurePreInsertValidity(node: Node, parent: Node, child: Node | 
   }
 }
 
+/** Validity of replacing every child of `parent` with `node`: as an insert into an empty parent. */
+export function ensureReplaceAllValidity(node: Node, parent: Node): void {
+  checkParentAndNode(node, parent, null);
+  if (kindOf(parent[kState], parent[kId]) !== DOCUMENT || kindOf(node[kState], node[kId]) !== FRAGMENT) return;
+  const ns = node[kState];
+  let elements = 0;
+  for (let c = firstOf(ns, node[kId]); c !== 0; c = nextOf(ns, c)) {
+    const k = kindOf(ns, c);
+    if (k === ELEMENT) elements++;
+    else if (k === TEXT || k === CDATA) throw hierarchy("A document cannot have text children.");
+  }
+  if (elements > 1) throw hierarchy("A document can have only one element child.");
+}
+
 export function preInsert(node: Node, parent: Node, child: Node | null): Node {
   ensurePreInsertValidity(node, parent, child);
   let before = child === null ? 0 : child[kId];
@@ -601,7 +615,12 @@ export function insertNode(node: Node, parent: Node, before: number): void {
   const ps = parent[kState];
   const pid = parent[kId];
   if (kindOf(node[kState], node[kId]) === FRAGMENT) {
-    if (node[kState] !== ps) adoptInto(node, ps);
+    const fs = node[kState];
+    if (fs !== ps) {
+      // The children move to the parent's document one by one; the fragment itself stays in its own.
+      for (let c = firstOf(fs, node[kId]); c !== 0; c = firstOf(fs, node[kId])) insertNode(wrap(fs, c)!, parent, before);
+      return;
+    }
     const fid = node[kId];
     if (firstOf(ps, fid) === 0) return;
     const count = ps.ranges !== null ? childCount(ps, fid) : 0;
@@ -634,12 +653,9 @@ export function removeNode(node: Node): void {
 }
 
 export function replaceChild(child: Node, node: Node, parent: Node): Node {
-  checkParentAndNode(node, parent, null);
+  checkParentAndNode(node, parent, child);
   const ps = parent[kState];
   const pid = parent[kId];
-  if (child[kState] !== ps || parentOf(ps, child[kId]) !== pid) {
-    throw domError("NotFoundError", "The node to be replaced is not a child of this node.");
-  }
   const cid = child[kId];
   if (kindOf(ps, pid) === DOCUMENT) {
     const ns = node[kState];
@@ -735,28 +751,26 @@ export class NodeList {
     return i < ids.length ? wrap(l.s, ids[i]!) : null;
   }
 
-  *keys(): IterableIterator<number> {
-    for (let i = 0; i < listIds(this).length; i++) yield i;
-  }
-
-  *values(): IterableIterator<Node> {
-    for (let i = 0; i < listIds(this).length; i++) yield wrap(this[kList].s, this[kList].ids[i]!)!;
-  }
-
-  *entries(): IterableIterator<[number, Node]> {
-    for (let i = 0; i < listIds(this).length; i++) yield [i, wrap(this[kList].s, this[kList].ids[i]!)!];
-  }
-
-  forEach(callback: (value: Node, index: number, list: NodeList) => void, thisArg?: unknown): void {
-    needArgs(arguments.length, 1, "NodeList.forEach");
-    if (typeof callback !== "function") throw new TypeError("NodeList.forEach: callback is not a function.");
-    for (let i = 0; i < listIds(this).length; i++) callback.call(thisArg, wrap(this[kList].s, this[kList].ids[i]!)!, i, this);
-  }
-
+  declare keys: () => IterableIterator<number>;
+  declare values: () => IterableIterator<Node>;
+  declare entries: () => IterableIterator<[number, Node]>;
+  declare forEach: (callback: (value: Node, index: number, list: NodeList) => void, thisArg?: unknown) => void;
   declare [Symbol.iterator]: () => IterableIterator<Node>;
 }
-Object.defineProperty(NodeList.prototype, Symbol.iterator, { value: NodeList.prototype.values, writable: true, configurable: true });
 Object.defineProperty(NodeList.prototype, Symbol.toStringTag, { value: "NodeList", configurable: true });
+
+/**
+ * WebIDL: an interface with indexed properties iterates with the Array iterator, and a
+ * value-iterable one takes keys, values, entries and forEach from Array.prototype too.
+ */
+export function useArrayIteration(proto: object, iterable: boolean): void {
+  const names: (string | symbol)[] = iterable ? ["keys", "values", "entries", "forEach", Symbol.iterator] : [Symbol.iterator];
+  for (const name of names) {
+    Object.defineProperty(proto, name, { value: (Array.prototype as unknown as Record<string | symbol, unknown>)[name], writable: true, enumerable: typeof name === "string", configurable: true });
+  }
+}
+
+useArrayIteration(NodeList.prototype, true);
 
 /** A canonical array index ("0", "17"), or -1. */
 export function toIndex(p: string): number {

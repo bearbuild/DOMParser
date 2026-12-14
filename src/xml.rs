@@ -133,6 +133,10 @@ fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Option<&Dtd>
                 if depth == 0 {
                     continue;
                 }
+                check_qname(name.prefix.as_deref(), &name.local_name)?;
+                for a in &attributes {
+                    check_qname(a.name.prefix.as_deref(), &a.name.local_name)?;
+                }
                 let q = atoms::qname_str(name.namespace_uri.as_deref().unwrap_or(""), name.prefix.as_deref().unwrap_or(""), &name.local_name);
                 let el = doc.create_element(q);
                 let mut ns = namespace_declarations.iter();
@@ -214,6 +218,14 @@ fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Option<&Dtd>
             }
             PullEvent::XmlDeclaration(_) | PullEvent::StartNamespace { .. } | PullEvent::EndNamespace => {}
         }
+    }
+    Ok(())
+}
+
+/// Namespaces in XML: a qualified name has at most one colon, with a name on each side of it.
+fn check_qname(prefix: Option<&str>, local: &str) -> Result<(), ParseError> {
+    if prefix == Some("") || local.is_empty() || local.contains(':') {
+        return Err(ParseError { message: format!("\"{}{}{local}\" is not a valid qualified name", prefix.unwrap_or(""), if prefix.is_some() { ":" } else { "" }), line: 0, column: 0 });
     }
     Ok(())
 }

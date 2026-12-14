@@ -2,7 +2,7 @@
 
 import { DOC_NODE, N, TEXT, domError, kId, kState, needArgs, qnameId } from "./internals.ts";
 import { type Node, assertNode } from "./node.ts";
-import { type Document, XMLDocument, currentURL, makeDocument } from "./document.ts";
+import { Document, currentURL, makeDocument } from "./document.ts";
 
 const XML_TYPES = new Set(["text/xml", "application/xml", "application/xhtml+xml", "image/svg+xml"]);
 const PARSERERROR_NS = "http://www.mozilla.org/newlayout/xml/parsererror.xml";
@@ -27,9 +27,9 @@ function parse(string: string, type: string): Document {
       throw new TypeError(`DOMParser.parseFromString: "${mime}" is not a supported type.`);
     }
     const r = N.parseXml(input);
-    if (typeof r === "number") return makeDocument(r, false, mime, XMLDocument);
+    if (typeof r === "number") return makeDocument(r, false, mime, Document);
     // A parse failure is reported as a document, not an exception.
-    const doc = makeDocument(N.createDocument(false), false, mime, XMLDocument);
+    const doc = makeDocument(N.createDocument(false), false, mime, Document);
     const d = doc[kState].idx;
     const root = N.createElement(d, qnameId(PARSERERROR_NS, null, "parsererror"));
     N.insertBefore(d, DOC_NODE, root, 0);

@@ -18,6 +18,7 @@ import {
   atomStr,
   ctors,
   domError,
+  extraOf,
   firstOf,
   kId,
   kState,
@@ -141,6 +142,12 @@ export class Document extends Node {
     return firstElementChild(this);
   }
 
+  /** The root <svg> element, if that is what the document element is. */
+  get rootElement(): Element | null {
+    const root = this.documentElement;
+    return root !== null && root.namespaceURI === NS_SVG && root.localName === "svg" ? root : null;
+  }
+
   get defaultView(): null {
     return null;
   }
@@ -243,7 +250,10 @@ export class Document extends Node {
   adoptNode(node: Node): Node {
     needArgs(arguments.length, 1, "Document.adoptNode");
     assertNode(node);
-    if (kindOf(node[kState], node[kId]) === DOCUMENT) throw domError("NotSupportedError", "Documents cannot be adopted.");
+    const kind = kindOf(node[kState], node[kId]);
+    if (kind === DOCUMENT) throw domError("NotSupportedError", "Documents cannot be adopted.");
+    // Template contents stay with their template.
+    if (kind === FRAGMENT && extraOf(node[kState], node[kId]) !== 0) return node;
     adoptInto(node, this[kState]);
     return node;
   }

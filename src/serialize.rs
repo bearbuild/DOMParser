@@ -266,7 +266,8 @@ fn open_element(doc: &Doc, node: u32, inherited: Atom, map: &mut PrefixMap, pref
     let mut inherited_ns = inherited;
     let ns = q.ns;
     if inherited_ns == ns {
-        if local_default.is_some() {
+        // An explicit xmlns="" on an element in no namespace is kept as written.
+        if local_default.is_some_and(|d| d != 0 || ns != 0) {
             ignore_ns_def = true;
         }
         if ns == NS_XML {
@@ -335,6 +336,13 @@ fn open_element(doc: &Doc, node: u32, inherited: Atom, map: &mut PrefixMap, pref
         }) {
             return Err(NotWellFormed);
         }
+        // An "xmlns" attribute in no namespace declares nothing and would read back as a declaration.
+        if aq.ns == 0 && aq.local == A_XMLNS {
+            if well_formed {
+                return Err(NotWellFormed);
+            }
+            continue;
+        }
         let mut candidate: Option<Atom> = None;
         if aq.ns != 0 {
             candidate = map.preferred(aq.ns, aq.prefix);
@@ -359,14 +367,7 @@ fn open_element(doc: &Doc, node: u32, inherited: Atom, map: &mut PrefixMap, pref
                     candidate = Some(A_XMLNS);
                 }
             } else if candidate.is_none() {
-                // Keep the attribute's own prefix when it is free; otherwise invent one.
-                let usable = aq.prefix != 0 && aq.prefix != A_XMLNS && !map.0.iter().any(|&(_, p)| p == aq.prefix);
-                let p = if usable {
-                    map.add(aq.ns, aq.prefix);
-                    aq.prefix
-                } else {
-                    generate_prefix(map, aq.ns, prefix_index)
-                };
+                let p = generate_prefix(map, aq.ns, prefix_index);
                 candidate = Some(p);
                 out.push_str(" xmlns:");
                 out.push_str(atom_str(p));

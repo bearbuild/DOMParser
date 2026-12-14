@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["lib", "test", "bench", "scripts"]
+  "include": ["lib", "test", "bench/*.ts", "scripts"]
 }

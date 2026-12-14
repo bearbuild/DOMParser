@@ -31,7 +31,7 @@ import {
   qnameId,
   wrap,
 } from "./internals.ts";
-import { Node, NodeList, adoptInto, assertNode, ensureIndexGetters, ensurePreInsertValidity, kNames, liveListProtos, liveProxy, nodesToNode, preInsert, removeNode, replaceAll, replaceChild, staticNodeList } from "./node.ts";
+import { Node, NodeList, adoptInto, assertNode, ensureIndexGetters, ensureReplaceAllValidity, kNames, useArrayIteration, liveListProtos, liveProxy, nodesToNode, preInsert, removeNode, replaceAll, replaceChild, staticNodeList } from "./node.ts";
 import { after, before, nextElementSibling, previousElementSibling, replaceWith } from "./chardata.ts";
 import { assertAttributeLocalName, validateAndExtract } from "./names.ts";
 import { styleOf, type CSSStyleDeclaration } from "./style.ts";
@@ -84,7 +84,7 @@ export function append(self: Node, nodes: unknown[]): void {
 
 export function replaceChildren(self: Node, nodes: unknown[]): void {
   const node = nodesToNode(self[kState], nodes);
-  ensurePreInsertValidity(node, self, null);
+  ensureReplaceAllValidity(node, self);
   replaceAll(node, self);
 }
 
@@ -685,10 +685,9 @@ export class NamedNodeMap {
     return this[kAttributes].removeAttributeNode(attr);
   }
 
-  *[Symbol.iterator](): IterableIterator<Attr> {
-    for (let i = 0; i < this.length; i++) yield this.item(i)!;
-  }
+  declare [Symbol.iterator]: () => IterableIterator<Attr>;
 }
+useArrayIteration(NamedNodeMap.prototype, false);
 
 const isIndex = (p: string) => /^(0|[1-9]\d*)$/.test(p);
 
@@ -796,10 +795,9 @@ export class HTMLCollection {
     return names;
   }
 
-  *[Symbol.iterator](): IterableIterator<Element> {
-    for (let i = 0; i < collectionIds(this).length; i++) yield wrap(this[kColl].s, this[kColl].ids[i]!) as Element;
-  }
+  declare [Symbol.iterator]: () => IterableIterator<Element>;
 }
+useArrayIteration(HTMLCollection.prototype, false);
 
 function collection(s: DocState, compute: () => Snapshot): HTMLCollection {
   return liveProxy(new HTMLCollection(INTERNAL, s, compute));
@@ -918,26 +916,13 @@ export class DOMTokenList {
     return this.value;
   }
 
-  *keys(): IterableIterator<number> {
-    for (let i = 0; i < tokensOf(this).length; i++) yield i;
-  }
-
-  *values(): IterableIterator<string> {
-    for (let i = 0; i < tokensOf(this).length; i++) yield tokensOf(this)[i]!;
-  }
-
-  *entries(): IterableIterator<[number, string]> {
-    for (let i = 0; i < tokensOf(this).length; i++) yield [i, tokensOf(this)[i]!];
-  }
-
-  forEach(callback: (value: string, index: number, list: DOMTokenList) => void, thisArg?: unknown): void {
-    needArgs(arguments.length, 1, "DOMTokenList.forEach");
-    for (let i = 0; i < tokensOf(this).length; i++) callback.call(thisArg, tokensOf(this)[i]!, i, this);
-  }
-
+  declare keys: () => IterableIterator<number>;
+  declare values: () => IterableIterator<string>;
+  declare entries: () => IterableIterator<[number, string]>;
+  declare forEach: (callback: (value: string, index: number, list: DOMTokenList) => void, thisArg?: unknown) => void;
   declare [Symbol.iterator]: () => IterableIterator<string>;
 }
-Object.defineProperty(DOMTokenList.prototype, Symbol.iterator, { value: DOMTokenList.prototype.values, writable: true, configurable: true });
+useArrayIteration(DOMTokenList.prototype, true);
 liveListProtos.push(DOMTokenList.prototype);
 
 function validToken(token: string): string {
@@ -1015,6 +1000,26 @@ function reflect(C: { prototype: object }, prop: string, attr = prop.toLowerCase
   });
 }
 
+/** Reflects a URL content attribute: read back resolved against the document base URL when it parses. */
+function reflectURL(C: { prototype: object }, prop: string, attr = prop.toLowerCase()): void {
+  Object.defineProperty(C.prototype, prop, {
+    get(this: Element) {
+      const value = this.getAttribute(attr);
+      if (value === null) return "";
+      try {
+        return new URL(value, this.baseURI).href;
+      } catch {
+        return value;
+      }
+    },
+    set(this: Element, value: string) {
+      this.setAttribute(attr, `${value}`);
+    },
+    enumerable: true,
+    configurable: true,
+  });
+}
+
 export class HTMLElement extends Element {
   declare title: string;
   declare lang: string;
@@ -1078,6 +1083,8 @@ const HTML_PLAIN = new Set(
   "abbr address article aside b bdi bdo cite code dd dfn dt em figcaption figure footer header hgroup i kbd main mark nav noscript rp rt ruby s samp search section small strong sub summary sup u var wbr acronym basefont big center nobr noembed noframes plaintext rb rtc strike tt".split(" "),
 );
 
+const URL_ATTRIBUTES = new Set(["href", "src", "action", "cite", "data"]);
+
 type ElementClass = typeof Element;
 /** Every HTML element interface by name, e.g. `HTMLDivElement`. */
 export const htmlInterfaces: Record<string, ElementClass> = { HTMLElement, HTMLUnknownElement, HTMLTemplateElement, HTMLMediaElement };
@@ -1122,7 +1129,11 @@ for (const [name, attrs] of Object.entries({
   HTMLSlotElement: ["name"],
   HTMLTrackElement: ["src", "kind", "srclang", "label"],
 } as Record<string, string[]>)) {
-  for (const prop of attrs) reflect(htmlInterfaces[name]!, prop, prop === "htmlFor" ? "for" : prop === "httpEquiv" ? "http-equiv" : prop.toLowerCase());
+  for (const prop of attrs) {
+    const attr = prop === "htmlFor" ? "for" : prop === "httpEquiv" ? "http-equiv" : prop.toLowerCase();
+    if (URL_ATTRIBUTES.has(prop)) reflectURL(htmlInterfaces[name]!, prop, attr);
+    else reflect(htmlInterfaces[name]!, prop, attr);
+  }
 }
 
 export class SVGAnimatedString {

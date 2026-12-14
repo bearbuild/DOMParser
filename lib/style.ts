@@ -71,29 +71,29 @@ export class CSSStyleDeclaration {
   }
 
   get cssText(): string {
-    return serialize(parse(this[kOwner].getAttribute("style") ?? ""));
+    return serialize(parse(this[kOwner].getAttributeNS(null, "style") ?? ""));
   }
 
   set cssText(value: string) {
-    this[kOwner].setAttribute("style", serialize(parse(`${value}`)));
+    this[kOwner].setAttributeNS(null, "style", serialize(parse(`${value}`)));
   }
 
   get length(): number {
-    return parse(this[kOwner].getAttribute("style") ?? "").length;
+    return parse(this[kOwner].getAttributeNS(null, "style") ?? "").length;
   }
 
   item(index: number): string {
-    return parse(this[kOwner].getAttribute("style") ?? "")[index >>> 0]?.name ?? "";
+    return parse(this[kOwner].getAttributeNS(null, "style") ?? "")[index >>> 0]?.name ?? "";
   }
 
   getPropertyValue(property: string): string {
     const name = normalize(`${property}`);
-    return parse(this[kOwner].getAttribute("style") ?? "").find((d) => d.name === name)?.value ?? "";
+    return parse(this[kOwner].getAttributeNS(null, "style") ?? "").find((d) => d.name === name)?.value ?? "";
   }
 
   getPropertyPriority(property: string): string {
     const name = normalize(`${property}`);
-    return parse(this[kOwner].getAttribute("style") ?? "").find((d) => d.name === name)?.important ? "important" : "";
+    return parse(this[kOwner].getAttributeNS(null, "style") ?? "").find((d) => d.name === name)?.important ? "important" : "";
   }
 
   setProperty(property: string, value: string | null, priority = ""): void {
@@ -104,7 +104,7 @@ export class CSSStyleDeclaration {
       return;
     }
     if (priority !== "" && `${priority}`.toLowerCase() !== "important") return;
-    const decls = parse(this[kOwner].getAttribute("style") ?? "");
+    const decls = parse(this[kOwner].getAttributeNS(null, "style") ?? "");
     const existing = decls.find((d) => d.name === name);
     if (existing !== undefined) {
       existing.value = text;
@@ -112,16 +112,16 @@ export class CSSStyleDeclaration {
     } else {
       decls.push({ name, value: text, important: priority !== "" });
     }
-    this[kOwner].setAttribute("style", serialize(decls));
+    this[kOwner].setAttributeNS(null, "style", serialize(decls));
   }
 
   removeProperty(property: string): string {
     const name = normalize(`${property}`);
-    const decls = parse(this[kOwner].getAttribute("style") ?? "");
+    const decls = parse(this[kOwner].getAttributeNS(null, "style") ?? "");
     const i = decls.findIndex((d) => d.name === name);
     if (i < 0) return "";
     const [removed] = decls.splice(i, 1);
-    this[kOwner].setAttribute("style", serialize(decls));
+    this[kOwner].setAttributeNS(null, "style", serialize(decls));
     return removed!.value;
   }
 

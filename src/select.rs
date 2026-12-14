@@ -169,7 +169,9 @@ impl<'i> selectors::parser::Parser<'i> for Parser {
         Ok(match &*name.to_ascii_lowercase() {
             "any-link" => PseudoClass::AnyLink,
             "link" => PseudoClass::Link,
-            "visited" | "hover" | "active" | "focus" | "focus-within" | "focus-visible" | "target" => PseudoClass::Never,
+            "visited" | "hover" | "active" | "focus" | "focus-within" | "focus-visible" | "target" | "target-within" | "valid" | "invalid" | "user-valid"
+            | "user-invalid" | "required" | "optional" | "read-only" | "read-write" | "indeterminate" | "default" | "placeholder-shown" | "in-range"
+            | "out-of-range" | "autofill" | "fullscreen" | "modal" | "popover-open" | "open" | "playing" | "paused" | "muted" => PseudoClass::Never,
             "checked" => PseudoClass::Checked,
             "disabled" => PseudoClass::Disabled,
             "enabled" => PseudoClass::Enabled,
