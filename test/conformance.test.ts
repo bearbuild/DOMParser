@@ -8,7 +8,8 @@ import path from "node:path";
 import * as html5lib from "./conformance/html5lib.ts";
 import * as xmlconf from "./conformance/xmlconf.ts";
 
-const expected = (name: string): Promise<Record<string, string>> => Bun.file(path.join(import.meta.dir, "conformance", `${name}.expected-failures.json`)).json();
+const expected = (name: string): Promise<Record<string, string>> =>
+  Bun.file(path.join(import.meta.dir, "conformance", `${name}.expected-failures.json`)).json();
 
 test.skipIf(!fs.existsSync(xmlconf.XMLCONF))("W3C XML Conformance Test Suite", async () => {
   const cases = (await xmlconf.loadCases()).filter((c) => c.type !== "error");

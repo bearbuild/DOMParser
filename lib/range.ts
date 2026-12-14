@@ -203,9 +203,9 @@ function contents(sn: Node, so: number, en: Node, eo: number, extract: boolean, 
   while (common !== eid && !isAncestor(s, common, eid)) common = parentOf(s, common);
   // The first and last partially contained children of the common ancestor, or 0.
   let first = 0;
-  if (common !== sid) for (first = sid; parentOf(s, first) !== common; ) first = parentOf(s, first);
+  if (common !== sid) for (first = sid; parentOf(s, first) !== common;) first = parentOf(s, first);
   let last = 0;
-  if (common !== eid) for (last = eid; parentOf(s, last) !== common; ) last = parentOf(s, last);
+  if (common !== eid) for (last = eid; parentOf(s, last) !== common;) last = parentOf(s, last);
   const contained: Node[] = [];
   const stop = last !== 0 ? last : childAt(s, common, eo);
   for (let c = first !== 0 ? nextOf(s, first) : childAt(s, common, so); c !== 0 && c !== stop; c = nextOf(s, c)) {
@@ -284,7 +284,8 @@ export interface StaticRangeInit {
 export class StaticRange extends NodeRange {
   constructor(init: StaticRangeInit) {
     needArgs(arguments.length, 1, "StaticRange constructor");
-    if (init === null || (typeof init !== "object" && typeof init !== "function")) throw new TypeError("StaticRange constructor: the argument is not an object.");
+    if (init === null || (typeof init !== "object" && typeof init !== "function"))
+      throw new TypeError("StaticRange constructor: the argument is not an object.");
     // Dictionary members convert in lexicographical order.
     const { endContainer, endOffset, startContainer, startOffset } = init;
     for (const [name, value] of Object.entries({ endContainer, endOffset, startContainer, startOffset })) {
@@ -459,7 +460,12 @@ export class Range extends NodeRange {
     if (!sameRoot(this[kSN], sourceRange[kSN])) throw domError("WrongDocumentError", "The ranges are in different trees.");
     const mine = how === Range.START_TO_START || how === Range.END_TO_START;
     const theirs = how === Range.START_TO_START || how === Range.START_TO_END;
-    return position(mine ? this[kSN] : this[kEN], mine ? this[kSO] : this[kEO], theirs ? sourceRange[kSN] : sourceRange[kEN], theirs ? sourceRange[kSO] : sourceRange[kEO]);
+    return position(
+      mine ? this[kSN] : this[kEN],
+      mine ? this[kSO] : this[kEO],
+      theirs ? sourceRange[kSN] : sourceRange[kEN],
+      theirs ? sourceRange[kSO] : sourceRange[kEO],
+    );
   }
 
   deleteContents(): void {

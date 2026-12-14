@@ -2,10 +2,10 @@
 
 use crate::atoms;
 use crate::dom::{Doc, COMMENT, DOC_NODE, ELEMENT, TEXT};
+use html5ever::driver::parse_fragment_for_element;
 use html5ever::interface::{ElementFlags, NodeOrText, QuirksMode, TreeSink};
 use html5ever::tendril::{StrTendril, TendrilSink};
 use html5ever::tree_builder::TreeBuilderOpts;
-use html5ever::driver::parse_fragment_for_element;
 use html5ever::{parse_document, Attribute, ExpandedName, LocalName, Namespace, ParseOpts, Prefix, QualName};
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -224,7 +224,9 @@ impl TreeSink for Sink<'_> {
         }
         doc.attrs(*handle).iter().any(|a| {
             let aq = atoms::qn(a.name);
-            aq.ns == 0 && atoms::atom_str(aq.local) == "encoding" && (a.value.eq_ignore_ascii_case("text/html") || a.value.eq_ignore_ascii_case("application/xhtml+xml"))
+            aq.ns == 0
+                && atoms::atom_str(aq.local) == "encoding"
+                && (a.value.eq_ignore_ascii_case("text/html") || a.value.eq_ignore_ascii_case("application/xhtml+xml"))
         })
     }
 }

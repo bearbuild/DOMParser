@@ -34,7 +34,11 @@ export function assertElementLocalName(name: string): void {
 }
 
 /** "Validate and extract" a namespace and qualified name. */
-export function validateAndExtract(namespace: string | null | undefined, qualifiedName: string, context: "element" | "attribute"): [ns: string | null, prefix: string | null, local: string] {
+export function validateAndExtract(
+  namespace: string | null | undefined,
+  qualifiedName: string,
+  context: "element" | "attribute",
+): [ns: string | null, prefix: string | null, local: string] {
   const ns = namespace === null || namespace === undefined || namespace === "" ? null : `${namespace}`;
   let prefix: string | null = null;
   let local = qualifiedName;

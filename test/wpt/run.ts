@@ -109,9 +109,13 @@ for (const rel of runnable) {
   const was = expected[rel] ?? {};
   const wasFail = new Set(was.fail ?? []);
   const nowFail = new Set(e.fail ?? []);
-  if ((e.status ?? "OK") !== (was.status ?? "OK")) (e.status === undefined ? fixes : regressions).push(`${rel}: harness ${was.status ?? "OK"} -> ${e.status ?? "OK"}${r.message ? `\n      ${r.message.split("\n")[0]}` : ""}`);
+  if ((e.status ?? "OK") !== (was.status ?? "OK"))
+    (e.status === undefined ? fixes : regressions).push(
+      `${rel}: harness ${was.status ?? "OK"} -> ${e.status ?? "OK"}${r.message ? `\n      ${r.message.split("\n")[0]}` : ""}`,
+    );
   for (const t of r.tests) {
-    if (t.status !== "PASS" && !wasFail.has(t.name) && was.status === undefined) regressions.push(`${rel}: ${t.name}\n      ${(t.message ?? "").split("\n")[0]}`);
+    if (t.status !== "PASS" && !wasFail.has(t.name) && was.status === undefined)
+      regressions.push(`${rel}: ${t.name}\n      ${(t.message ?? "").split("\n")[0]}`);
   }
   for (const name of wasFail) if (!nowFail.has(name) && r.tests.some((t) => t.name === name)) fixes.push(`${rel}: ${name}`);
   if (verbose) {
@@ -121,7 +125,8 @@ for (const rel of runnable) {
 }
 
 console.log("\nSubtests by directory (pass / total):");
-for (const [dir, [p, f]] of [...byDir].sort()) console.log(`  ${dir.padEnd(34)} ${String(p).padStart(6)} / ${String(p + f).padEnd(6)} ${((100 * p) / Math.max(1, p + f)).toFixed(1)}%`);
+for (const [dir, [p, f]] of [...byDir].sort())
+  console.log(`  ${dir.padEnd(34)} ${String(p).padStart(6)} / ${String(p + f).padEnd(6)} ${((100 * p) / Math.max(1, p + f)).toFixed(1)}%`);
 console.log(`\n${runnable.length} files run (${fullyPassing} fully passing), ${selected.length - runnable.length} skipped as out of scope.`);
 console.log(`${pass} of ${pass + fail} subtests pass (${((100 * pass) / Math.max(1, pass + fail)).toFixed(2)}%).`);
 

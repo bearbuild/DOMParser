@@ -55,7 +55,12 @@ well_known! {
 
 impl Interner {
     fn new() -> Self {
-        let mut i = Interner { map: FxHashMap::default(), strs: vec![""], qmap: FxHashMap::default(), qnames: vec![QName { ns: 0, prefix: 0, local: 0, qualified: 0 }] };
+        let mut i = Interner {
+            map: FxHashMap::default(),
+            strs: vec![""],
+            qmap: FxHashMap::default(),
+            qnames: vec![QName { ns: 0, prefix: 0, local: 0, qualified: 0 }],
+        };
         i.map.insert("", 0);
         for s in WELL_KNOWN {
             i.intern(s);

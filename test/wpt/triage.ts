@@ -23,7 +23,10 @@ await Promise.all(
       const file = Bun.file(resultFile);
       const marker = (await file.exists()) ? 0 : -1;
       const add = (message: string) => {
-        const key = message.replace(/\d+/g, "N").replace(/"[^"]{0,80}"/g, '"…"').slice(0, 150);
+        const key = message
+          .replace(/\d+/g, "N")
+          .replace(/"[^"]{0,80}"/g, '"…"')
+          .slice(0, 150);
         const g = groups.get(key) ?? { count: 0, files: new Set<string>() };
         g.count++;
         g.files.add(rel);
@@ -42,5 +45,7 @@ await Promise.all(
   }),
 );
 for (const [message, g] of [...groups].sort((a, b) => b[1].count - a[1].count).slice(0, Number(process.argv[3] ?? 45))) {
-  console.log(`${String(g.count).padStart(5)}  ${message}\n         ${[...g.files].slice(0, 3).join(", ")}${g.files.size > 3 ? ` (+${g.files.size - 3})` : ""}`);
+  console.log(
+    `${String(g.count).padStart(5)}  ${message}\n         ${[...g.files].slice(0, 3).join(", ")}${g.files.size > 3 ? ` (+${g.files.size - 3})` : ""}`,
+  );
 }

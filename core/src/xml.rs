@@ -1,9 +1,9 @@
 //! XML parsing: uppsala's pull events built straight into the arena.
 
 use crate::atoms::{self, Atom, NS_XMLNS};
-use rustc_hash::FxHashMap;
 use crate::dom::{Doc, CDATA, COMMENT, DOC_NODE, TEXT};
 use crate::dtd::{self, Dtd};
+use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 use uppsala::{PullEvent, PullParser, XmlError};
 
@@ -126,6 +126,8 @@ struct Names<'a> {
 }
 
 impl<'a> Names<'a> {
+    // Takes the Cow itself: only a borrowed name lives long enough to key the cache.
+    #[allow(clippy::ptr_arg)]
     fn atom(&mut self, s: &Cow<'a, str>) -> Atom {
         match s {
             Cow::Borrowed(b) => *self.atoms.entry(b).or_insert_with(|| atoms::intern(b)),
@@ -175,7 +177,11 @@ fn build<'a>(input: &'a str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Optio
                 let mut ns = namespace_declarations.iter();
                 let mut plain = attributes.iter();
                 let push_ns = |doc: &mut Doc, d: &(Cow<str>, Cow<str>)| {
-                    let q = if d.0.is_empty() { atoms::qname(NS_XMLNS, 0, atoms::A_XMLNS) } else { atoms::qname(NS_XMLNS, atoms::A_XMLNS, atoms::intern(&d.0)) };
+                    let q = if d.0.is_empty() {
+                        atoms::qname(NS_XMLNS, 0, atoms::A_XMLNS)
+                    } else {
+                        atoms::qname(NS_XMLNS, atoms::A_XMLNS, atoms::intern(&d.0))
+                    };
                     doc.push_attr(el, q, &d.1);
                 };
                 let mut push_plain = |doc: &mut Doc, a: &uppsala::Attribute<'a>| {
@@ -258,7 +264,15 @@ fn build<'a>(input: &'a str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Optio
 /// Namespaces in XML: a qualified name has at most one colon, with a name on each side of it.
 fn check_qname(prefix: Option<&str>, local: &str) -> Result<(), ParseError> {
     if prefix == Some("") || local.is_empty() || local.contains(':') {
-        return Err(ParseError { message: format!("\"{}{}{local}\" is not a valid qualified name", prefix.unwrap_or(""), if prefix.is_some() { ":" } else { "" }), line: 0, column: 0 });
+        return Err(ParseError {
+            message: format!(
+                "\"{}{}{local}\" is not a valid qualified name",
+                prefix.unwrap_or(""),
+                if prefix.is_some() { ":" } else { "" }
+            ),
+            line: 0,
+            column: 0,
+        });
     }
     Ok(())
 }

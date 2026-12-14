@@ -613,7 +613,13 @@ pub fn xpath_prefixes(expression: String) -> Either<Vec<String>, String> {
 /// first node of a node-set. Node-sets come back in document order. Null when a node-set is
 /// wanted from an expression of another type.
 #[napi]
-pub fn xpath_evaluate(d: u32, node: u32, expression: String, namespaces: Vec<String>, want: u32) -> Option<Either4<f64, String, bool, Uint32Array>> {
+pub fn xpath_evaluate(
+    d: u32,
+    node: u32,
+    expression: String,
+    namespaces: Vec<String>,
+    want: u32,
+) -> Option<Either4<f64, String, bool, Uint32Array>> {
     let parsed = xpath::compile(&expression).expect("expression was checked by xpath_prefixes");
     let want = match want {
         0 => xpath::Want::Any,
@@ -630,7 +636,8 @@ pub fn xpath_evaluate(d: u32, node: u32, expression: String, namespaces: Vec<Str
             xpath::Value::Str(s) => Either4::B(s),
             xpath::Value::Bool(b) => Either4::C(b),
             xpath::Value::Nodes(nodes) => {
-                let ids: Vec<u32> = nodes.iter().map(|n| if n.attr == 0 { n.node } else { doc.attr_node(n.node, n.attr as usize - 1) }).collect();
+                let ids: Vec<u32> =
+                    nodes.iter().map(|n| if n.attr == 0 { n.node } else { doc.attr_node(n.node, n.attr as usize - 1) }).collect();
                 Either4::D(Uint32Array::new(ids))
             }
         })

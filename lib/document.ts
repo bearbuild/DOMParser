@@ -573,9 +573,15 @@ export function setDefaultDocument(doc: Document | undefined): void {
 }
 defaults.state = () => getDefaultDocument()[kState];
 
-Object.defineProperty(DocumentType.prototype, Symbol.unscopables, { value: Object.assign(Object.create(null), { before: true, after: true, replaceWith: true, remove: true }), configurable: true });
+Object.defineProperty(DocumentType.prototype, Symbol.unscopables, {
+  value: Object.assign(Object.create(null), { before: true, after: true, replaceWith: true, remove: true }),
+  configurable: true,
+});
 for (const C of [Document, DocumentFragment]) {
-  Object.defineProperty(C.prototype, Symbol.unscopables, { value: Object.assign(Object.create(null), { prepend: true, append: true, replaceChildren: true }), configurable: true });
+  Object.defineProperty(C.prototype, Symbol.unscopables, {
+    value: Object.assign(Object.create(null), { prepend: true, append: true, replaceChildren: true }),
+    configurable: true,
+  });
 }
 
 ctors[DOCTYPE] = DocumentType as never;

@@ -52,6 +52,8 @@ enum Axis {
     Parent,
     Preceding,
     PrecedingSibling,
+    // `Self` is a keyword.
+    #[allow(clippy::enum_variant_names)]
     SelfAxis,
 }
 
@@ -358,7 +360,11 @@ enum Test {
     /// `prefix:*`, by index into `Parsed::prefixes`.
     Ns(usize),
     /// `lower` is the ASCII-lowercased local name, for HTML elements in HTML documents.
-    Name { prefix: Option<usize>, local: Atom, lower: Atom },
+    Name {
+        prefix: Option<usize>,
+        local: Atom,
+        lower: Atom,
+    },
 }
 
 #[derive(Debug)]
@@ -517,7 +523,11 @@ impl Parser {
     }
 
     fn equality(&mut self) -> R<Expr> {
-        self.chain(&[Op::Eq, Op::Ne], |p| p.chain(&[Op::Lt, Op::Le, Op::Gt, Op::Ge], |p| p.chain(&[Op::Add, Op::Sub], |p| p.chain(&[Op::Mul, Op::Div, Op::Mod], Parser::unary))))
+        self.chain(&[Op::Eq, Op::Ne], |p| {
+            p.chain(&[Op::Lt, Op::Le, Op::Gt, Op::Ge], |p| {
+                p.chain(&[Op::Add, Op::Sub], |p| p.chain(&[Op::Mul, Op::Div, Op::Mod], Parser::unary))
+            })
+        })
     }
 
     fn unary(&mut self) -> R<Expr> {
@@ -563,7 +573,10 @@ impl Parser {
     }
 
     fn at_step(&self) -> bool {
-        matches!(self.peek(), Some(Tok::Dot | Tok::DotDot | Tok::At | Tok::Axis(_) | Tok::Star | Tok::NsStar(_) | Tok::Name(..) | Tok::NodeType(_)))
+        matches!(
+            self.peek(),
+            Some(Tok::Dot | Tok::DotDot | Tok::At | Tok::Axis(_) | Tok::Star | Tok::NsStar(_) | Tok::Name(..) | Tok::NodeType(_))
+        )
     }
 
     /// A relative location path whose first step follows the separator `sep`.
@@ -608,7 +621,11 @@ impl Parser {
         let test = match tok {
             Some(Tok::Star) => Test::Any,
             Some(Tok::NsStar(p)) => Test::Ns(self.prefix(&p)),
-            Some(Tok::Name(p, local)) => Test::Name { prefix: p.map(|p| self.prefix(&p)), local: atoms::intern(&local), lower: atoms::intern(&local.to_ascii_lowercase()) },
+            Some(Tok::Name(p, local)) => Test::Name {
+                prefix: p.map(|p| self.prefix(&p)),
+                local: atoms::intern(&local),
+                lower: atoms::intern(&local.to_ascii_lowercase()),
+            },
             Some(Tok::NodeType(kind)) => {
                 self.expect(Tok::LParen, "'('")?;
                 let mut target = None;
@@ -733,7 +750,9 @@ pub fn number_to_string(n: f64) -> String {
 pub fn string_to_number(s: &str) -> f64 {
     let s = s.trim_matches(|c| matches!(c, ' ' | '\t' | '\r' | '\n'));
     let digits = s.strip_prefix('-').unwrap_or(s);
-    let valid = digits.bytes().any(|b| b.is_ascii_digit()) && digits.bytes().all(|b| b.is_ascii_digit() || b == b'.') && digits.bytes().filter(|&b| b == b'.').count() <= 1;
+    let valid = digits.bytes().any(|b| b.is_ascii_digit())
+        && digits.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+        && digits.bytes().filter(|&b| b == b'.').count() <= 1;
     if valid {
         s.parse().unwrap_or(f64::NAN)
     } else {
@@ -885,7 +904,12 @@ impl<'a> Eval<'a> {
             }
             (Value::Nodes(x), Value::Nodes(y)) => {
                 // Some pair satisfies an inequality exactly when the extremes do.
-                let range = |set: &[XNode]| set.iter().map(|&n| string_to_number(&self.string_value(n))).filter(|n| !n.is_nan()).fold(None, |r: Option<(f64, f64)>, n| Some(r.map_or((n, n), |(lo, hi)| (lo.min(n), hi.max(n)))));
+                let range = |set: &[XNode]| {
+                    set.iter()
+                        .map(|&n| string_to_number(&self.string_value(n)))
+                        .filter(|n| !n.is_nan())
+                        .fold(None, |r: Option<(f64, f64)>, n| Some(r.map_or((n, n), |(lo, hi)| (lo.min(n), hi.max(n)))))
+                };
                 match (range(x), range(y)) {
                     (Some((xlo, xhi)), Some((ylo, yhi))) => match op {
                         Op::Lt | Op::Le => compare_numbers(op, xlo, yhi),
@@ -1044,20 +1068,24 @@ impl<'a> Eval<'a> {
             Test::Pi(target) => kind == PI && target.is_none_or(|t| d.node(n.node).name == t),
             Test::Any => kind == principal,
             Test::Ns(p) => kind == principal && name().0.ns == self.ns[*p],
-            Test::Name { prefix: Some(p), local, .. } => kind == principal && {
-                let q = name().0;
-                q.local == *local && q.ns == self.ns[*p]
-            },
-            Test::Name { prefix: None, local, lower } => kind == principal && {
-                let (q, html) = name();
-                if attribute_axis {
-                    q.ns == 0 && q.local == if html { *lower } else { *local }
-                } else if html {
-                    q.local == *lower
-                } else {
-                    q.ns == 0 && q.local == *local
+            Test::Name { prefix: Some(p), local, .. } => {
+                kind == principal && {
+                    let q = name().0;
+                    q.local == *local && q.ns == self.ns[*p]
                 }
-            },
+            }
+            Test::Name { prefix: None, local, lower } => {
+                kind == principal && {
+                    let (q, html) = name();
+                    if attribute_axis {
+                        q.ns == 0 && q.local == if html { *lower } else { *local }
+                    } else if html {
+                        q.local == *lower
+                    } else {
+                        q.ns == 0 && q.local == *local
+                    }
+                }
+            }
         }
     }
 
@@ -1185,7 +1213,8 @@ impl<'a> Eval<'a> {
                     Value::Nodes(nodes) => nodes.iter().map(|&n| self.string_value(n).into_owned()).collect(),
                     other => vec![self.to_string(other)],
                 };
-                let mut wanted: FxHashSet<&str> = strings.iter().flat_map(|s| s.split(|c| matches!(c, ' ' | '\t' | '\r' | '\n'))).filter(|s| !s.is_empty()).collect();
+                let mut wanted: FxHashSet<&str> =
+                    strings.iter().flat_map(|s| s.split([' ', '\t', '\r', '\n'])).filter(|s| !s.is_empty()).collect();
                 let mut out = Vec::new();
                 let mut n = self.root;
                 // Only the first element with a given ID has it as its unique ID.
@@ -1221,12 +1250,14 @@ impl<'a> Eval<'a> {
                 let start = round(self.number_arg(args, 1, c));
                 let end = if args.len() == 3 { start + round(self.number_arg(args, 2, c)) } else { f64::INFINITY };
                 // Positions count characters from 1. A NaN bound selects nothing.
-                Value::Str(s.chars().enumerate().filter(|&(i, _)| (i + 1) as f64 >= start && ((i + 1) as f64) < end).map(|(_, ch)| ch).collect())
+                Value::Str(
+                    s.chars().enumerate().filter(|&(i, _)| (i + 1) as f64 >= start && ((i + 1) as f64) < end).map(|(_, ch)| ch).collect(),
+                )
             }
             Func::StringLength => Value::Num(self.string_arg(args, 0, c).chars().count() as f64),
             Func::NormalizeSpace => {
                 let s = self.string_arg(args, 0, c);
-                let words: Vec<&str> = s.split(|c| matches!(c, ' ' | '\t' | '\r' | '\n')).filter(|w| !w.is_empty()).collect();
+                let words: Vec<&str> = s.split([' ', '\t', '\r', '\n']).filter(|w| !w.is_empty()).collect();
                 Value::Str(words.join(" "))
             }
             Func::Translate => {
@@ -1250,7 +1281,9 @@ impl<'a> Eval<'a> {
                 while el != 0 && d.kind(el) == ELEMENT {
                     if let Some(i) = d.attr_index_ns(el, NS_XML, A_LANG) {
                         let have = d.attrs(el)[i].value.as_bytes();
-                        let matched = have.len() >= want.len() && have[..want.len()].eq_ignore_ascii_case(want) && (have.len() == want.len() || have[want.len()] == b'-');
+                        let matched = have.len() >= want.len()
+                            && have[..want.len()].eq_ignore_ascii_case(want)
+                            && (have.len() == want.len() || have[want.len()] == b'-');
                         return Value::Bool(matched);
                     }
                     el = d.node(el).parent;
@@ -1384,10 +1417,46 @@ mod tests {
 
     #[test]
     fn syntax_errors() {
-        for bad in ["", "a b", "a[", "a]", "(a", "foo()", "count()", "count(1)", "1/a", "(1)[1]", "1|a", "$v", "a::b", "p:f()", "'open", "\u{2019}x\u{2019}", "\u{B} .", "\u{3000} .", ".[1]", "a/", "//", "!a", "a:", "@"] {
+        for bad in [
+            "",
+            "a b",
+            "a[",
+            "a]",
+            "(a",
+            "foo()",
+            "count()",
+            "count(1)",
+            "1/a",
+            "(1)[1]",
+            "1|a",
+            "$v",
+            "a::b",
+            "p:f()",
+            "'open",
+            "\u{2019}x\u{2019}",
+            "\u{B} .",
+            "\u{3000} .",
+            ".[1]",
+            "a/",
+            "//",
+            "!a",
+            "a:",
+            "@",
+        ] {
             assert!(parse(bad).is_err(), "{bad:?} should not parse");
         }
-        for good in ["/", "a", "/a//b/@c", "(a|b)[1]/c", "id('x')/a", "- - 1", "a[b[c[1]]]", "processing-instruction('x')", "self::node()/..", "\t.\r\n"] {
+        for good in [
+            "/",
+            "a",
+            "/a//b/@c",
+            "(a|b)[1]/c",
+            "id('x')/a",
+            "- - 1",
+            "a[b[c[1]]]",
+            "processing-instruction('x')",
+            "self::node()/..",
+            "\t.\r\n",
+        ] {
             assert!(parse(good).is_ok(), "{good:?} should parse");
         }
         assert!(parse(&format!("{}1{}", "(".repeat(MAX_DEPTH + 1), ")".repeat(MAX_DEPTH + 1))).is_err());

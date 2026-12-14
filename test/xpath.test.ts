@@ -545,7 +545,28 @@ describe("XPathEvaluator and XPathExpression", () => {
   });
 
   test("syntax errors are SyntaxError DOMExceptions", () => {
-    const bad = ["", "//", "a[", "a b", "foo()", "count()", "count(1)", "1/a", "(1)[1]", "1 | a", "$x", "bogus::a", "'open", "a:", "a::b", ".[1]", "!", " a", "x:y()", "//s:a["];
+    const bad = [
+      "",
+      "//",
+      "a[",
+      "a b",
+      "foo()",
+      "count()",
+      "count(1)",
+      "1/a",
+      "(1)[1]",
+      "1 | a",
+      "$x",
+      "bogus::a",
+      "'open",
+      "a:",
+      "a::b",
+      ".[1]",
+      "!",
+      " a",
+      "x:y()",
+      "//s:a[",
+    ];
     for (const expression of bad) {
       expect(() => doc.evaluate(expression, doc, resolver)).toThrow(expect.objectContaining({ name: "SyntaxError" }));
       expect(() => doc.createExpression(expression, resolver)).toThrow(DOMException);

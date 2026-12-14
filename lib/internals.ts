@@ -190,7 +190,15 @@ export function qinfo(q: number): QInfo {
   let info = qinfos[q];
   if (info === undefined) {
     const [ns, prefix, local, qualified] = N.qnameParts(q) as [string, string, string, string];
-    info = { id: q, ns: ns === "" ? null : ns, prefix: prefix === "" ? null : prefix, local, qualified, upper: asciiUpper(qualified), ctor: undefined as unknown as Ctor };
+    info = {
+      id: q,
+      ns: ns === "" ? null : ns,
+      prefix: prefix === "" ? null : prefix,
+      local,
+      qualified,
+      upper: asciiUpper(qualified),
+      ctor: undefined as unknown as Ctor,
+    };
     info.ctor = elementCtor.pick(info);
     qinfos[q] = info;
   }

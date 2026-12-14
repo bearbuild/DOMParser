@@ -53,13 +53,25 @@ g.window = globalThis;
 g.parent = globalThis;
 g.top = globalThis;
 g.frames = globalThis;
-g.location = { href: url, origin: "http://web-platform.test", protocol: "http:", host: "web-platform.test", hostname: "web-platform.test", pathname: `/${rel}`, search: "", hash: "", toString: () => url };
+g.location = {
+  href: url,
+  origin: "http://web-platform.test",
+  protocol: "http:",
+  host: "web-platform.test",
+  hostname: "web-platform.test",
+  pathname: `/${rel}`,
+  search: "",
+  hash: "",
+  toString: () => url,
+};
 g.requestAnimationFrame = (cb: (t: number) => void) => setTimeout(() => cb(performance.now()), 0);
 g.GLOBAL = { isWindow: () => true, isWorker: () => false, isShadowRealm: () => false };
 run(await read(path.join(WPT, "resources/testharness.js")), "testharness.js");
 
 const harness = g as unknown as {
-  add_completion_callback(cb: (tests: { name: string; status: number; message: string | null }[], status: { status: number; message: string | null }) => void): void;
+  add_completion_callback(
+    cb: (tests: { name: string; status: number; message: string | null }[], status: { status: number; message: string | null }) => void,
+  ): void;
   done(): void;
   setup(options: object): void;
 };
@@ -86,7 +98,13 @@ if (/\.(any|window)\.js$/.test(rel)) {
   scripts.push({ code: source, name: rel });
 } else {
   const source = await read(file);
-  const type = /\.(xhtml|xht)$/.test(rel) ? "application/xhtml+xml" : /\.svg$/.test(rel) ? "image/svg+xml" : /\.xml$/.test(rel) ? "application/xml" : "text/html";
+  const type = /\.(xhtml|xht)$/.test(rel)
+    ? "application/xhtml+xml"
+    : /\.svg$/.test(rel)
+      ? "image/svg+xml"
+      : /\.xml$/.test(rel)
+        ? "application/xml"
+        : "text/html";
   doc = new DOMParser().parseFromString(source, type);
   for (const el of doc.querySelectorAll("script") as Iterable<Element>) {
     const scriptType = (el.getAttribute("type") ?? "").toLowerCase();
@@ -147,13 +165,15 @@ const frameDocs = new WeakMap<object, Document>();
 const frameWindows = new WeakMap<object, object>();
 const windowOf = new WeakMap<object, object>();
 const loaded = new WeakSet<object>();
-const typeOf = (p: string) => (/\.(xhtml|xht)$/.test(p) ? "application/xhtml+xml" : /\.svg$/.test(p) ? "image/svg+xml" : /\.xml$/.test(p) ? "application/xml" : "text/html");
+const typeOf = (p: string) =>
+  /\.(xhtml|xht)$/.test(p) ? "application/xhtml+xml" : /\.svg$/.test(p) ? "image/svg+xml" : /\.xml$/.test(p) ? "application/xml" : "text/html";
 function frameDocument(frame: Element): Document {
   let d = frameDocs.get(frame);
   if (d === undefined) {
     const src = frame.getAttribute("src") ?? "";
     const target = src === "" || src.startsWith("about:") ? null : resolve(src);
-    const text = target === null ? "<!DOCTYPE html><html><head></head><body></body></html>" : fs.existsSync(target) ? fs.readFileSync(target, "utf8") : "<!DOCTYPE html>";
+    const text =
+      target === null ? "<!DOCTYPE html><html><head></head><body></body></html>" : fs.existsSync(target) ? fs.readFileSync(target, "utf8") : "<!DOCTYPE html>";
     setDefaultDocument(undefined);
     d = new DOMParser().parseFromString(text, target === null ? "text/html" : typeOf(target.split(/[?#]/)[0]!));
     setDefaultDocument(doc);
@@ -161,9 +181,29 @@ function frameDocument(frame: Element): Document {
     frameDocs.set(frame, d);
     // The frame's window is its own global scope, so the scripts of the page it loads can run.
     // Errors thrown by the library are this realm's: the frame sees the same constructors.
-    const w: Record<string, unknown> = { ...globals, DOMException, TypeError, RangeError, SyntaxError, Error, console, setTimeout, clearTimeout, EventTarget: g.EventTarget };
+    const w: Record<string, unknown> = {
+      ...globals,
+      DOMException,
+      TypeError,
+      RangeError,
+      SyntaxError,
+      Error,
+      console,
+      setTimeout,
+      clearTimeout,
+      EventTarget: g.EventTarget,
+    };
     vm.createContext(w);
-    Object.assign(w, { document: d, window: w, self: w, parent: globalThis, top: globalThis, frameElement: frame, getSelection: selectionFor(w), location: { href: d[kState].url, hash: new URL(d[kState].url).hash } });
+    Object.assign(w, {
+      document: d,
+      window: w,
+      self: w,
+      parent: globalThis,
+      top: globalThis,
+      frameElement: frame,
+      getSelection: selectionFor(w),
+      location: { href: d[kState].url, hash: new URL(d[kState].url).hash },
+    });
     frameWindows.set(frame, w);
     windowOf.set(d, w);
     if (target !== null) {
@@ -189,12 +229,34 @@ function frameDocument(frame: Element): Document {
   }
   return d;
 }
-Object.defineProperty(HTMLIFrameElement.prototype, "contentDocument", { get(this: Element) { return frameDocument(this); }, configurable: true });
-Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", { get(this: Element) { frameDocument(this); return frameWindows.get(this); }, configurable: true });
+Object.defineProperty(HTMLIFrameElement.prototype, "contentDocument", {
+  get(this: Element) {
+    return frameDocument(this);
+  },
+  configurable: true,
+});
+Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+  get(this: Element) {
+    frameDocument(this);
+    return frameWindows.get(this);
+  },
+  configurable: true,
+});
 Object.defineProperty(globals.Document as { prototype: object }, "prototype", {});
-Object.defineProperty((globals.Document as { prototype: object }).prototype, "defaultView", { get(this: Document) { return this === doc ? globalThis : (windowOf.get(this) ?? null); }, configurable: true });
+Object.defineProperty((globals.Document as { prototype: object }).prototype, "defaultView", {
+  get(this: Document) {
+    return this === doc ? globalThis : (windowOf.get(this) ?? null);
+  },
+  configurable: true,
+});
 for (let i = 0; i < 8; i++) {
-  Object.defineProperty(globalThis, i, { get: () => { const f = (doc.querySelectorAll("iframe") as unknown as Element[])[i]; return f === undefined ? undefined : (frameDocument(f), frameWindows.get(f)); }, configurable: true });
+  Object.defineProperty(globalThis, i, {
+    get: () => {
+      const f = (doc.querySelectorAll("iframe") as unknown as Element[])[i];
+      return f === undefined ? undefined : (frameDocument(f), frameWindows.get(f));
+    },
+    configurable: true,
+  });
 }
 function loadFrames(): void {
   for (const frame of doc.querySelectorAll("iframe") as Iterable<Element>) {

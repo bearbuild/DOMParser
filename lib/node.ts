@@ -160,12 +160,14 @@ export class Node extends EventTarget {
   }
 
   get childNodes(): NodeList {
-    return (this[kChildNodes] ??= liveProxy(new NodeList(INTERNAL, this[kState], () => {
-      const s = this[kState];
-      const ids: number[] = [];
-      for (let c = firstOf(s, this[kId]); c !== 0; c = nextOf(s, c)) ids.push(c);
-      return [s, ids];
-    })));
+    return (this[kChildNodes] ??= liveProxy(
+      new NodeList(INTERNAL, this[kState], () => {
+        const s = this[kState];
+        const ids: number[] = [];
+        for (let c = firstOf(s, this[kId]); c !== 0; c = nextOf(s, c)) ids.push(c);
+        return [s, ids];
+      }),
+    ));
   }
 
   get firstChild(): Node | null {
@@ -521,7 +523,7 @@ function checkParentAndNode(node: Node, parent: Node, child: Node | null): void 
   if (node[kState] === ps) {
     // Host-including inclusive ancestor: template contents count their host as a parent.
     const nid = node[kId];
-    for (let p = pid; p !== 0; ) {
+    for (let p = pid; p !== 0;) {
       if (p === nid) throw hierarchy("The new child is an ancestor of the parent.");
       const up = parentOf(ps, p);
       p = up !== 0 ? up : kindOf(ps, p) === FRAGMENT ? extraOf(ps, p) : 0;
@@ -722,7 +724,9 @@ export function replaceAll(node: Node | null, parent: Node): void {
 
 /** "Convert nodes into a node": strings become text nodes; several nodes become a fragment. */
 export function nodesToNode(s: DocState, nodes: unknown[]): Node {
-  const converted: Node[] = nodes.map((n) => (n !== null && typeof n === "object" && (n as Node)[kState] !== undefined ? (n as Node) : wrap(s, N.createText(s.idx, TEXT, `${n as string}`))!));
+  const converted: Node[] = nodes.map((n) =>
+    n !== null && typeof n === "object" && (n as Node)[kState] !== undefined ? (n as Node) : wrap(s, N.createText(s.idx, TEXT, `${n as string}`))!,
+  );
   if (converted.length === 1) return converted[0]!;
   const fragment = wrap(s, N.createFragment(s.idx))!;
   for (const n of converted) preInsert(n, fragment, null);
@@ -781,7 +785,12 @@ Object.defineProperty(NodeList.prototype, Symbol.toStringTag, { value: "NodeList
 export function useArrayIteration(proto: object, iterable: boolean): void {
   const names: (string | symbol)[] = iterable ? ["keys", "values", "entries", "forEach", Symbol.iterator] : [Symbol.iterator];
   for (const name of names) {
-    Object.defineProperty(proto, name, { value: (Array.prototype as unknown as Record<string | symbol, unknown>)[name], writable: true, enumerable: typeof name === "string", configurable: true });
+    Object.defineProperty(proto, name, {
+      value: (Array.prototype as unknown as Record<string | symbol, unknown>)[name],
+      writable: true,
+      enumerable: typeof name === "string",
+      configurable: true,
+    });
   }
 }
 

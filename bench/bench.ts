@@ -9,7 +9,9 @@ const megabytes = Number(process.argv[2] ?? 20);
 const only = process.argv.slice(3);
 
 function generate(target: number): string {
-  const parts = ['<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10000 10000">\n'];
+  const parts = [
+    '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10000 10000">\n',
+  ];
   let size = parts[0]!.length;
   for (let i = 0; size < target; i++) {
     const g = `  <g id="layer-${i}" class="layer ${i % 3 === 0 ? "wall" : "door"}" transform="translate(${i},${i * 2})">\n    <path d="M ${i} 0 L 100.5 200.25 L 300 400 C 1 2 3 4 5 6 Z" stroke="#333" stroke-width="0.5" fill="none"/>\n    <line x1="0" y1="0" x2="${i}" y2="10" class="dim"/>\n    <text x="10" y="20" font-size="12">Label &amp; text ${i}</text>\n    <use xlink:href="#sym${i % 7}" x="1" y="2"/>\n  </g>\n`;
@@ -41,7 +43,11 @@ interface Library {
 }
 
 const libraries: Library[] = [
-  { name: "domparser (this package)", parse: (s) => new Ours().parseFromString(s, "image/svg+xml") as unknown as Doc, serialize: (d) => new OurSerializer().serializeToString(d as never) },
+  {
+    name: "domparser (this package)",
+    parse: (s) => new Ours().parseFromString(s, "image/svg+xml") as unknown as Doc,
+    serialize: (d) => new OurSerializer().serializeToString(d as never),
+  },
   {
     name: "linkedom",
     parse: async (s) => new (await import("linkedom")).DOMParser().parseFromString(s, "image/svg+xml") as unknown as Doc,
@@ -109,7 +115,16 @@ for (const lib of libraries) {
     const [serialize, out] = await time(() => lib.serialize(doc).length);
     const rss = process.memoryUsage().rss - before;
     const ms = (n: number) => `${n.toFixed(0)} ms`;
-    rows.push([lib.name, ms(parse), `${ms(byTag)} (${paths})`, `${ms(query)} (${matched})`, `${ms(walked)} (${nodes})`, ms(attrs), `${ms(serialize)} (${(out / 1e6).toFixed(1)} MB)`, `${(rss / 1e6).toFixed(0)} MB`]);
+    rows.push([
+      lib.name,
+      ms(parse),
+      `${ms(byTag)} (${paths})`,
+      `${ms(query)} (${matched})`,
+      `${ms(walked)} (${nodes})`,
+      ms(attrs),
+      `${ms(serialize)} (${(out / 1e6).toFixed(1)} MB)`,
+      `${(rss / 1e6).toFixed(0)} MB`,
+    ]);
   } catch (e) {
     rows.push([lib.name, `failed: ${(e as Error).message.slice(0, 60)}`]);
   }

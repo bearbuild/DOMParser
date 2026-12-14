@@ -13,6 +13,7 @@ const BROWSING_CONTEXT = "Needs a browsing context: iframes, windows, navigation
 const RENDERING = "Needs layout, styling, focus or rendering";
 const MOVE_BEFORE = "moveBefore() exists to preserve browser state (iframes, focus, animations) across a move";
 const OBSERVER = "MutationObserver is not implemented";
+const SLOW = "A micro-benchmark of engine internals that needs minutes outside a browser";
 const CUSTOM_ELEMENTS = "Custom elements are not implemented";
 const HTML_ELEMENT_APIS = "Needs element-specific HTML APIs (table rows, form association): only the generic element interfaces are implemented";
 const REALMS = "Needs several JavaScript realms (one per window)";
@@ -38,12 +39,10 @@ export const SKIP: Record<string, string> = {
   "dom/nodes/remove-and-adopt-thcrash.html": BROWSING_CONTEXT,
   "dom/nodes/Node-isConnected-shadow-dom.html": SHADOW,
   "dom/nodes/rootNode.html": SHADOW,
-  "dom/nodes/Node-cloneNode-svg.html": RENDERING,
   "dom/nodes/Node-cloneNode-external-stylesheet-no-bc.sub.html": BROWSING_CONTEXT,
   "dom/nodes/aria-": "ARIA reflection (ariaLabelledByElements and friends) is not implemented",
   "dom/nodes/query-target-in-load-event": BROWSING_CONTEXT,
   "dom/nodes/Document-createEvent": "DOM events are out of scope: nodes are not event targets in a tree here",
-  "dom/nodes/NodeList-static-length-getter-tampered": "Micro-benchmarks of engine internals that take minutes without a JIT-specialized DOM",
   "dom/nodes/DOMImplementation-createHTMLDocument-with-null-browsing-context-crash.html": BROWSING_CONTEXT,
   "domparsing/DOMParser-parseFromString-url": BROWSING_CONTEXT,
   "domparsing/DOMParser-parseFromString-encoding.html": "Byte encodings do not apply: input is always a JavaScript string",
@@ -57,8 +56,11 @@ export const SKIP: Record<string, string> = {
   "dom/ranges/Range-cloneContents-in-ShadowRoot": SHADOW,
   "dom/ranges/Range-in-shadow-after-the-shadow-removed": SHADOW,
   "dom/nodes/custom-element": CUSTOM_ELEMENTS,
-  "dom/nodes/Document-contentType/": BROWSING_CONTEXT,
   "dom/nodes/Document-cloneNode-about-base-url": BROWSING_CONTEXT,
+  "dom/nodes/Document-contentType/contentType/contenttype_": BROWSING_CONTEXT,
+  "dom/nodes/Document-contentType/contentType/xhr_": BROWSING_CONTEXT,
+  "dom/nodes/NodeList-static-length-getter-tampered-3.html": SLOW,
+  "dom/nodes/NodeList-static-length-getter-tampered-indexOf-3.html": SLOW,
   "dom/nodes/DOMImplementation-createDocument-no-browsing-context.html": BROWSING_CONTEXT,
   "dom/lists/DOMTokenList-coverage-for-attributes.html": HTML_ELEMENT_APIS,
   "domparsing/parsed-document-origin.window.js": BROWSING_CONTEXT,
@@ -131,8 +133,9 @@ export const KNOWN: Record<string, string> = {
   "dom/ranges/Range-intersectsNode-shadow.html": SHADOW,
   "dom/ranges/Range-extractContents-dynamic-end.html": BROWSING_CONTEXT,
   "domparsing/XMLSerializer-serializeToString.html":
-    "Two cases where the tests and the specified algorithm disagree: keeping an unused attribute prefix, and keeping xmlns=\"\" beside a prefix bound to no namespace",
-  "domparsing/createContextualFragment-xhtml.xhtml": "Stripping html, head and body from an XML fragment is browser behaviour the HTML Standard does not specify",
+    'Two cases where the tests and the specified algorithm disagree: keeping an unused attribute prefix, and keeping xmlns="" beside a prefix bound to no namespace',
+  "domparsing/createContextualFragment-xhtml.xhtml":
+    "Stripping html, head and body from an XML fragment is browser behaviour the HTML Standard does not specify",
   "domparsing/createContextualFragment.html": BROWSING_CONTEXT,
   "domparsing/outerhtml-03.html": BROWSING_CONTEXT,
   "domxpath/absolute-location-path-attribute-context.html": SHADOW,

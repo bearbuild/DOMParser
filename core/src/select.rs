@@ -157,7 +157,12 @@ impl<'i> selectors::parser::Parser<'i> for Parser {
         true
     }
 
-    fn parse_non_ts_functional_pseudo_class(&self, name: &str, parser: &mut CssParser<'i>, _after_part: bool) -> Result<PseudoClass, ParseError<Self::Error>> {
+    fn parse_non_ts_functional_pseudo_class(
+        &self,
+        name: &str,
+        parser: &mut CssParser<'i>,
+        _after_part: bool,
+    ) -> Result<PseudoClass, ParseError<Self::Error>> {
         if !name.eq_ignore_ascii_case("lang") {
             return Err(ParseError::custom(SelectorParseErrorKind::UnsupportedPseudoClassOrElement));
         }
@@ -169,9 +174,10 @@ impl<'i> selectors::parser::Parser<'i> for Parser {
         Ok(match &*name.to_ascii_lowercase() {
             "any-link" => PseudoClass::AnyLink,
             "link" => PseudoClass::Link,
-            "visited" | "hover" | "active" | "focus" | "focus-within" | "focus-visible" | "target" | "target-within" | "valid" | "invalid" | "user-valid"
-            | "user-invalid" | "required" | "optional" | "read-only" | "read-write" | "indeterminate" | "default" | "placeholder-shown" | "in-range"
-            | "out-of-range" | "autofill" | "fullscreen" | "modal" | "popover-open" | "open" | "playing" | "paused" | "muted" => PseudoClass::Never,
+            "visited" | "hover" | "active" | "focus" | "focus-within" | "focus-visible" | "target" | "target-within" | "valid"
+            | "invalid" | "user-valid" | "user-invalid" | "required" | "optional" | "read-only" | "read-write" | "indeterminate"
+            | "default" | "placeholder-shown" | "in-range" | "out-of-range" | "autofill" | "fullscreen" | "modal" | "popover-open"
+            | "open" | "playing" | "paused" | "muted" => PseudoClass::Never,
             "checked" => PseudoClass::Checked,
             "disabled" => PseudoClass::Disabled,
             "enabled" => PseudoClass::Enabled,
@@ -182,7 +188,15 @@ impl<'i> selectors::parser::Parser<'i> for Parser {
 
     fn parse_pseudo_element(&self, name: &str) -> Result<PseudoElement, ParseError<Self::Error>> {
         match &*name.to_ascii_lowercase() {
-            "before" | "after" | "first-line" | "first-letter" | "marker" | "placeholder" | "selection" | "backdrop" | "file-selector-button" => Ok(PseudoElement),
+            "before"
+            | "after"
+            | "first-line"
+            | "first-letter"
+            | "marker"
+            | "placeholder"
+            | "selection"
+            | "backdrop"
+            | "file-selector-button" => Ok(PseudoElement),
             _ => Err(ParseError::custom(SelectorParseErrorKind::UnsupportedPseudoClassOrElement)),
         }
     }
@@ -371,7 +385,9 @@ impl<'a> selectors::Element for El<'a> {
         match pc {
             PseudoClass::Lang(ranges) => self.language().is_some_and(|lang| {
                 let lang = lang.to_ascii_lowercase();
-                ranges.iter().any(|r| !r.is_empty() && (lang == *r || (lang.starts_with(r.as_str()) && lang.as_bytes().get(r.len()) == Some(&b'-'))))
+                ranges
+                    .iter()
+                    .any(|r| !r.is_empty() && (lang == *r || (lang.starts_with(r.as_str()) && lang.as_bytes().get(r.len()) == Some(&b'-'))))
             }),
             PseudoClass::AnyLink | PseudoClass::Link => self.is_link(),
             PseudoClass::Never => false,
@@ -469,7 +485,8 @@ fn with_context<R>(doc: &Doc, scope: u32, f: impl FnOnce(&mut MatchingContext<Si
         2 => QuirksMode::LimitedQuirks,
         _ => QuirksMode::NoQuirks,
     };
-    let mut context = MatchingContext::new(MatchingMode::Normal, None, &mut caches, quirks, NeedsSelectorFlags::No, MatchingForInvalidation::No);
+    let mut context =
+        MatchingContext::new(MatchingMode::Normal, None, &mut caches, quirks, NeedsSelectorFlags::No, MatchingForInvalidation::No);
     context.scope_element = (doc.kind(scope) == ELEMENT).then(|| selectors::Element::opaque(&El { doc, id: scope }));
     f(&mut context)
 }

@@ -20,8 +20,15 @@ fn main() {
         for e in PullParser::new(&s) {
             match e.unwrap() {
                 PullEvent::StartElement { name, attributes, .. } => {
-                    if stage == 0 { n += attributes.len(); continue; }
-                    let q = if stage >= 2 { domparser_core::atoms::qname_str(name.namespace_uri.as_deref().unwrap_or(""), "", &name.local_name) } else { 1 };
+                    if stage == 0 {
+                        n += attributes.len();
+                        continue;
+                    }
+                    let q = if stage >= 2 {
+                        domparser_core::atoms::qname_str(name.namespace_uri.as_deref().unwrap_or(""), "", &name.local_name)
+                    } else {
+                        1
+                    };
                     let el = doc.create_element(q);
                     if stage >= 3 {
                         doc.reserve_attrs(el, attributes.len());
@@ -33,9 +40,15 @@ fn main() {
                     doc.append(parent, el);
                     parent = el;
                 }
-                PullEvent::EndElement { .. } => { if stage > 0 { parent = doc.node(parent).parent; } }
+                PullEvent::EndElement { .. } => {
+                    if stage > 0 {
+                        parent = doc.node(parent).parent;
+                    }
+                }
                 PullEvent::Text { content, .. } => {
-                    if stage == 0 || parent == DOC_NODE { continue; }
+                    if stage == 0 || parent == DOC_NODE {
+                        continue;
+                    }
                     let t = doc.create_text(TEXT, &content);
                     doc.append(parent, t);
                 }

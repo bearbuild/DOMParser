@@ -1,0 +1,7 @@
+dist/
+native/
+vendor/
+target/
+test/wpt/expectations.json
+test/conformance/*.json
+bun.lock

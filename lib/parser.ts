@@ -18,31 +18,41 @@ export class DOMParser {
   }
 }
 
-function parse(string: string, type: string): Document {
-  {
-    const input = `${string}`;
-    const mime = `${type}`;
-    if (mime === "text/html") return makeDocument(N.parseHtml(input), true, "text/html");
-    if (!XML_TYPES.has(mime)) {
-      throw new TypeError(`DOMParser.parseFromString: "${mime}" is not a supported type.`);
-    }
-    const r = N.parseXml(input);
-    if (typeof r === "number") return makeDocument(r, false, mime, Document);
-    // A parse failure is reported as a document, not an exception.
-    const doc = makeDocument(N.createDocument(false), false, mime, Document);
-    const d = doc[kState].idx;
-    const root = N.createElement(d, qnameId(PARSERERROR_NS, null, "parsererror"));
-    N.insertBefore(d, DOC_NODE, root, 0);
-    const where = r.line > 0 ? `\nLine Number ${r.line}, Column ${r.column}:` : "";
-    N.insertBefore(d, root, N.createText(d, TEXT, `XML Parsing Error: ${r.message}${where}`), 0);
-    const source = N.createElement(d, qnameId(PARSERERROR_NS, null, "sourcetext"));
-    N.insertBefore(d, root, source, 0);
-    if (r.line > 0) {
-      const line = input.split(/\r\n|\r|\n/)[r.line - 1] ?? "";
-      N.insertBefore(d, source, N.createText(d, TEXT, `${line}\n${"-".repeat(Math.max(0, r.column - 1))}^`), 0);
-    }
-    return doc;
+function parse(input: string, type: string): Document {
+  if (type === "text/html") return makeDocument(N.parseHtml(input), true, "text/html");
+  if (!XML_TYPES.has(type)) throw new TypeError(`DOMParser.parseFromString: "${type}" is not a supported type.`);
+  const result = N.parseXml(input);
+  return typeof result === "number" ? makeDocument(result, false, type, Document) : parserErrorDocument(input, type, result);
+}
+
+/** The `n`th line of `text` (1-based), without splitting the whole text. */
+function lineOf(text: string, n: number): string {
+  let start = 0;
+  for (let i = 1; i < n; i++) {
+    const next = text.indexOf("\n", start);
+    if (next < 0) return "";
+    start = next + 1;
   }
+  const end = text.indexOf("\n", start);
+  return text.slice(start, end < 0 ? undefined : end).replace(/\r$/, "");
+}
+
+/** A parse failure is reported as a document whose root is a `parsererror` element, not as an exception. */
+function parserErrorDocument(input: string, type: string, error: { message: string; line: number; column: number }): Document {
+  const doc = makeDocument(N.createDocument(false), false, type, Document);
+  const d = doc[kState].idx;
+  const located = error.line > 0;
+  const root = N.createElement(d, qnameId(PARSERERROR_NS, null, "parsererror"));
+  N.insertBefore(d, DOC_NODE, root, 0);
+  const message = located ? `XML Parsing Error: ${error.message}\nLine Number ${error.line}, Column ${error.column}:` : `XML Parsing Error: ${error.message}`;
+  N.insertBefore(d, root, N.createText(d, TEXT, message), 0);
+  const source = N.createElement(d, qnameId(PARSERERROR_NS, null, "sourcetext"));
+  N.insertBefore(d, root, source, 0);
+  if (located) {
+    const pointer = `${lineOf(input, error.line).slice(0, 200)}\n${"-".repeat(Math.min(200, Math.max(0, error.column - 1)))}^`;
+    N.insertBefore(d, source, N.createText(d, TEXT, pointer), 0);
+  }
+  return doc;
 }
 
 export class XMLSerializer {

@@ -1,7 +1,29 @@
 // CharacterData and its interfaces. Offsets and lengths are UTF-16 code units, as the DOM
 // requires, so the arithmetic happens on JavaScript strings and the result is stored whole.
 
-import { CDATA, COMMENT, type DocState, ELEMENT, INTERNAL, N, PI, TEXT, atomStr, ctors, domError, indexOf, kId, kState, kindOf, nameOf, needArgs, nextOf, parentOf, prevOf, wrap } from "./internals.ts";
+import {
+  CDATA,
+  COMMENT,
+  type DocState,
+  ELEMENT,
+  INTERNAL,
+  N,
+  PI,
+  TEXT,
+  atomStr,
+  ctors,
+  domError,
+  indexOf,
+  kId,
+  kState,
+  kindOf,
+  nameOf,
+  needArgs,
+  nextOf,
+  parentOf,
+  prevOf,
+  wrap,
+} from "./internals.ts";
 import { Node, charDataHooks, insertNode, nodesToNode, preInsert, removeNode, replaceChild } from "./node.ts";
 
 /** Range upkeep for character-data edits. Set by range.ts. */
@@ -186,7 +208,10 @@ function adopt(node: Node): void {
 }
 export { adopt as registerWrapper };
 
-Object.defineProperty(CharacterData.prototype, Symbol.unscopables, { value: Object.assign(Object.create(null), { before: true, after: true, replaceWith: true, remove: true }), configurable: true });
+Object.defineProperty(CharacterData.prototype, Symbol.unscopables, {
+  value: Object.assign(Object.create(null), { before: true, after: true, replaceWith: true, remove: true }),
+  configurable: true,
+});
 
 ctors[TEXT] = Text as never;
 ctors[CDATA] = CDATASection as never;

@@ -132,7 +132,9 @@ for (const [name, value] of Object.entries(TYPES)) {
 function report(error: unknown): void {
   const dispatch: unknown = Reflect.get(globalThis, "dispatchEvent");
   if (typeof ErrorEvent !== "function" || typeof dispatch !== "function") return;
-  Reflect.apply(dispatch, globalThis, [new ErrorEvent("error", { error, message: error instanceof Error ? error.message : "Uncaught exception in XPathNSResolver", cancelable: true })]);
+  Reflect.apply(dispatch, globalThis, [
+    new ErrorEvent("error", { error, message: error instanceof Error ? error.message : "Uncaught exception in XPathNSResolver", cancelable: true }),
+  ]);
 }
 
 /** Calls the `XPathNSResolver` callback interface: a function, or an object with `lookupNamespaceURI`. */
@@ -178,7 +180,14 @@ function evaluate(expression: string, namespaces: string[], contextNode: unknown
   const want = wanted <= TYPES.BOOLEAN_TYPE ? wanted : wanted >= TYPES.ANY_UNORDERED_NODE_TYPE ? 5 : 4;
   const value = N.xpathEvaluate(state.idx, id, expression, namespaces, want);
   if (value === null) throw new TypeError(`'${expression}' does not evaluate to a node-set, so the result cannot be of type ${typeName(wanted)}.`);
-  const natural = typeof value === "number" ? TYPES.NUMBER_TYPE : typeof value === "string" ? TYPES.STRING_TYPE : typeof value === "boolean" ? TYPES.BOOLEAN_TYPE : TYPES.UNORDERED_NODE_ITERATOR_TYPE;
+  const natural =
+    typeof value === "number"
+      ? TYPES.NUMBER_TYPE
+      : typeof value === "string"
+        ? TYPES.STRING_TYPE
+        : typeof value === "boolean"
+          ? TYPES.BOOLEAN_TYPE
+          : TYPES.UNORDERED_NODE_ITERATOR_TYPE;
   const data: ResultData = { type: wanted === TYPES.ANY_TYPE ? natural : wanted, value, state, version: state.version, next: 0 };
   if (result instanceof XPathResult) {
     result[kResult] = data;

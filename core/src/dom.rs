@@ -157,7 +157,12 @@ impl Arena {
         // SAFETY: one past the end of the block's initialized bytes, inside its allocation.
         let tail = unsafe { block.as_mut_ptr().add(block.len()) };
         let end = target.ptr.as_ptr().wrapping_add(target.len as usize);
-        if target.cap != 0 || target.len == 0 || end != tail || block.capacity() - block.len() < s.len() || target.len as usize + s.len() > u32::MAX as usize {
+        if target.cap != 0
+            || target.len == 0
+            || end != tail
+            || block.capacity() - block.len() < s.len()
+            || target.len as usize + s.len() > u32::MAX as usize
+        {
             return false;
         }
         block.extend_from_slice(s.as_bytes());
@@ -205,7 +210,8 @@ fn locate(id: u32) -> (usize, usize) {
 
 impl Doc {
     pub fn new(is_html: bool) -> Doc {
-        let mut d = Doc { chunks: Vec::new(), len: 0, free: Vec::new(), data: Vec::new(), arena: Arena { blocks: Vec::new() }, is_html, quirks: 0 };
+        let mut d =
+            Doc { chunks: Vec::new(), len: 0, free: Vec::new(), data: Vec::new(), arena: Arena { blocks: Vec::new() }, is_html, quirks: 0 };
         d.alloc(0, 0, NodeData::None);
         let doc = d.alloc(DOCUMENT, 0, NodeData::None);
         debug_assert_eq!(doc, DOC_NODE);
@@ -597,7 +603,8 @@ impl Doc {
             for a in self.attrs(el) {
                 let aq = atoms::qn(a.name);
                 if aq.ns == atoms::NS_XMLNS
-                    && ((aq.prefix == atoms::A_XMLNS && aq.local == prefix) || (prefix == 0 && aq.prefix == 0 && aq.local == atoms::A_XMLNS))
+                    && ((aq.prefix == atoms::A_XMLNS && aq.local == prefix)
+                        || (prefix == 0 && aq.prefix == 0 && aq.local == atoms::A_XMLNS))
                 {
                     return atoms::intern(&a.value);
                 }
@@ -623,7 +630,9 @@ pub unsafe fn clone_node(src: *const Doc, id: u32, dst: *mut Doc, deep: bool) ->
             let n = *s.node(id);
             let data = match &s.data[id as usize] {
                 NodeData::None => NodeData::None,
-                NodeData::Element(attrs) => NodeData::Element(attrs.iter().map(|a| Attr { name: a.name, node: 0, value: a.value.clone() }).collect()),
+                NodeData::Element(attrs) => {
+                    NodeData::Element(attrs.iter().map(|a| Attr { name: a.name, node: 0, value: a.value.clone() }).collect())
+                }
                 NodeData::Text(t) => NodeData::Text(t.clone()),
                 NodeData::Doctype(d) => NodeData::Doctype(d.clone()),
                 NodeData::Attr(_) => NodeData::Attr(s.attr_node_value(id).into()),
@@ -671,7 +680,9 @@ pub fn adopt(src: &mut Doc, id: u32, dst: &mut Doc) -> (u32, Vec<u32>) {
                 NodeData::Attr(dst.store(src.attr_node_value(id)))
             }
             NodeData::Text(t) => NodeData::Text(dst.store(&t)),
-            NodeData::Element(attrs) => NodeData::Element(attrs.into_iter().map(|a| Attr { name: a.name, node: a.node, value: dst.store(&a.value) }).collect()),
+            NodeData::Element(attrs) => {
+                NodeData::Element(attrs.into_iter().map(|a| Attr { name: a.name, node: a.node, value: dst.store(&a.value) }).collect())
+            }
             other => other,
         };
         let new = dst.alloc(n.kind, n.name, data);
@@ -790,7 +801,9 @@ impl Doc {
         while n != 0 {
             if self.kind(n) == ELEMENT {
                 if let Some(have) = self.attr(n, atoms::A_CLASS) {
-                    let all = wanted.iter().all(|w| have.split_ascii_whitespace().any(|h| if quirks { h.eq_ignore_ascii_case(w) } else { h == *w }));
+                    let all = wanted
+                        .iter()
+                        .all(|w| have.split_ascii_whitespace().any(|h| if quirks { h.eq_ignore_ascii_case(w) } else { h == *w }));
                     if all {
                         out.push(n);
                     }

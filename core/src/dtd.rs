@@ -111,7 +111,10 @@ impl<'a> Cursor<'a> {
     fn name(&mut self) -> Option<&'a str> {
         let b = self.s.as_bytes();
         let start = self.pos;
-        while self.pos < b.len() && !is_ws(b[self.pos]) && !matches!(b[self.pos], b'>' | b'<' | b'"' | b'\'' | b'(' | b')' | b';' | b'%' | b'[' | b']') {
+        while self.pos < b.len()
+            && !is_ws(b[self.pos])
+            && !matches!(b[self.pos], b'>' | b'<' | b'"' | b'\'' | b'(' | b')' | b';' | b'%' | b'[' | b']')
+        {
             self.pos += 1;
         }
         (self.pos > start).then(|| &self.s[start..self.pos])
@@ -415,12 +418,17 @@ impl Dtd {
         if value.contains('<') {
             return true;
         }
-        depth < MAX_DEPTH && references(value).any(|r| matches!(self.entities.get(r), Some(Entity::External)) || self.has_markup(r, depth + 1))
+        depth < MAX_DEPTH
+            && references(value).any(|r| matches!(self.entities.get(r), Some(Entity::External)) || self.has_markup(r, depth + 1))
     }
 
     /// Whether `body` holds a reference that `expand_content` would rewrite.
     pub fn needs_expansion(&self, body: &str) -> bool {
-        if !self.open && !self.html_entities && self.from_parameter_entity.is_empty() && !self.entities.iter().any(|(name, e)| matches!(e, Entity::External) || self.has_markup(name, 0)) {
+        if !self.open
+            && !self.html_entities
+            && self.from_parameter_entity.is_empty()
+            && !self.entities.iter().any(|(name, e)| matches!(e, Entity::External) || self.has_markup(name, 0))
+        {
             return false;
         }
         references(body).any(|name| !matches!(self.action(name, false), Action::Keep) || !matches!(self.action(name, true), Action::Keep))

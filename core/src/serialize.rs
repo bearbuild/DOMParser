@@ -67,7 +67,24 @@ fn escape_text_xml(s: &str, out: &mut String) {
 fn is_void(local: &str) -> bool {
     matches!(
         local,
-        "area" | "base" | "basefont" | "bgsound" | "br" | "col" | "embed" | "frame" | "hr" | "img" | "input" | "keygen" | "link" | "meta" | "param" | "source" | "track" | "wbr"
+        "area"
+            | "base"
+            | "basefont"
+            | "bgsound"
+            | "br"
+            | "col"
+            | "embed"
+            | "frame"
+            | "hr"
+            | "img"
+            | "input"
+            | "keygen"
+            | "link"
+            | "meta"
+            | "param"
+            | "source"
+            | "track"
+            | "wbr"
     )
 }
 
@@ -102,7 +119,6 @@ impl PrefixMap {
 }
 
 struct Frame {
-    node: u32,
     /// Next child to serialize, or 0 when the children are done.
     child: u32,
     /// The end tag to write on exit: `None` for nodes that have none.
@@ -136,7 +152,7 @@ pub fn serialize_xml(doc: &Doc, root: u32, well_formed: bool) -> Result<String, 
                             return Err(NotWellFormed);
                         }
                     }
-                    stack.push(Frame { node, child: doc.node(node).first_child, end: None, ns: inherited, map_len: map.0.len() });
+                    stack.push(Frame { child: doc.node(node).first_child, end: None, ns: inherited, map_len: map.0.len() });
                 }
                 kind => leaf(doc, node, kind, well_formed, &mut out)?,
             }
@@ -196,7 +212,9 @@ fn leaf(doc: &Doc, node: u32, kind: u32, well_formed: bool, out: &mut String) ->
         }
         DOCTYPE => {
             let (public_id, system_id) = doc.doctype_ids(node);
-            if well_formed && (!is_pubid_chars(public_id) || !is_xml_chars(system_id) || (system_id.contains('"') && system_id.contains('\''))) {
+            if well_formed
+                && (!is_pubid_chars(public_id) || !is_xml_chars(system_id) || (system_id.contains('"') && system_id.contains('\'')))
+            {
                 return Err(NotWellFormed);
             }
             out.push_str("<!DOCTYPE ");
@@ -231,7 +249,15 @@ fn generate_prefix(map: &mut PrefixMap, ns: Atom, index: &mut u32) -> Atom {
 
 /// Writes the start tag of `node`. Returns the frame for its children, or `None` when the
 /// element was written as an empty-element tag.
-fn open_element(doc: &Doc, node: u32, inherited: Atom, map: &mut PrefixMap, prefix_index: &mut u32, well_formed: bool, out: &mut String) -> Result<Option<Frame>, NotWellFormed> {
+fn open_element(
+    doc: &Doc,
+    node: u32,
+    inherited: Atom,
+    map: &mut PrefixMap,
+    prefix_index: &mut u32,
+    well_formed: bool,
+    out: &mut String,
+) -> Result<Option<Frame>, NotWellFormed> {
     let q = atoms::qn(doc.node(node).name);
     let local = atom_str(q.local);
     if well_formed && (local.contains(':') || !is_xml_name(local)) {
@@ -329,10 +355,12 @@ fn open_element(doc: &Doc, node: u32, inherited: Atom, map: &mut PrefixMap, pref
     let attrs = doc.attrs(node);
     for (i, a) in attrs.iter().enumerate() {
         let aq = atoms::qn(a.name);
-        if well_formed && attrs[..i].iter().any(|b| {
-            let bq = atoms::qn(b.name);
-            bq.ns == aq.ns && bq.local == aq.local
-        }) {
+        if well_formed
+            && attrs[..i].iter().any(|b| {
+                let bq = atoms::qn(b.name);
+                bq.ns == aq.ns && bq.local == aq.local
+            })
+        {
             return Err(NotWellFormed);
         }
         // An "xmlns" attribute in no namespace declares nothing and would read back as a declaration.
@@ -406,7 +434,7 @@ fn open_element(doc: &Doc, node: u32, inherited: Atom, map: &mut PrefixMap, pref
         }
     }
     out.push('>');
-    Ok(Some(Frame { node, child: first, end: Some(qualified), ns: inherited_ns, map_len }))
+    Ok(Some(Frame { child: first, end: Some(qualified), ns: inherited_ns, map_len }))
 }
 
 // ---- HTML ----
@@ -525,7 +553,8 @@ pub fn serialize_html(doc: &Doc, root: u32, outer: bool) -> String {
                 let parent = doc.node(node).parent;
                 let raw = parent != 0 && doc.kind(parent) == ELEMENT && {
                     let pq = atoms::qn(doc.node(parent).name);
-                    pq.ns == NS_HTML && matches!(atom_str(pq.local), "style" | "script" | "xmp" | "iframe" | "noembed" | "noframes" | "plaintext")
+                    pq.ns == NS_HTML
+                        && matches!(atom_str(pq.local), "style" | "script" | "xmp" | "iframe" | "noembed" | "noframes" | "plaintext")
                 };
                 if raw {
                     out.push_str(doc.text(node));

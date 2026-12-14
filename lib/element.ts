@@ -31,7 +31,24 @@ import {
   qnameId,
   wrap,
 } from "./internals.ts";
-import { Node, NodeList, adoptInto, assertNode, ensureIndexGetters, ensureReplaceAllValidity, kNames, useArrayIteration, liveListProtos, liveProxy, nodesToNode, preInsert, removeNode, replaceAll, replaceChild, staticNodeList } from "./node.ts";
+import {
+  Node,
+  NodeList,
+  adoptInto,
+  assertNode,
+  ensureIndexGetters,
+  ensureReplaceAllValidity,
+  kNames,
+  useArrayIteration,
+  liveListProtos,
+  liveProxy,
+  nodesToNode,
+  preInsert,
+  removeNode,
+  replaceAll,
+  replaceChild,
+  staticNodeList,
+} from "./node.ts";
 import { after, before, nextElementSibling, previousElementSibling, replaceWith } from "./chardata.ts";
 import { assertAttributeLocalName, validateAndExtract } from "./names.ts";
 import { styleOf, type CSSStyleDeclaration } from "./style.ts";
@@ -504,10 +521,11 @@ export class Element extends Node {
 }
 
 // Names that `with (element)` must not resolve to these methods.
-for (const [C, names] of [
-  [Element, ["slot", "before", "after", "replaceWith", "remove", "prepend", "append", "replaceChildren"]],
-] as const) {
-  Object.defineProperty(C.prototype, Symbol.unscopables, { value: Object.assign(Object.create(null), Object.fromEntries(names.map((n) => [n, true]))), configurable: true });
+for (const [C, names] of [[Element, ["slot", "before", "after", "replaceWith", "remove", "prepend", "append", "replaceChildren"]]] as const) {
+  Object.defineProperty(C.prototype, Symbol.unscopables, {
+    value: Object.assign(Object.create(null), Object.fromEntries(names.map((n) => [n, true]))),
+    configurable: true,
+  });
 }
 
 const ID = atomOf("id");
@@ -736,7 +754,8 @@ function createNamedNodeMap(el: Element): NamedNodeMap {
       return Reflect.defineProperty(target, prop, desc);
     },
     deleteProperty(target, prop) {
-      if (typeof prop === "string" && ((isIndex(prop) && Number(prop) < target.length) || (!Reflect.has(target, prop) && supportedNames(el).includes(prop)))) return false;
+      if (typeof prop === "string" && ((isIndex(prop) && Number(prop) < target.length) || (!Reflect.has(target, prop) && supportedNames(el).includes(prop))))
+        return false;
       return Reflect.deleteProperty(target, prop);
     },
   });
@@ -852,7 +871,10 @@ export class DOMTokenList {
 
   remove(...tokens: string[]): void {
     const list = tokens.map(validToken);
-    updateTokens(this, tokensOf(this).filter((t) => !list.includes(t)));
+    updateTokens(
+      this,
+      tokensOf(this).filter((t) => !list.includes(t)),
+    );
   }
 
   toggle(token: string, force?: boolean): boolean {
@@ -1068,19 +1090,91 @@ export class HTMLMediaElement extends HTMLElement {}
 
 /** Interface name (without the HTML...Element wrapping) for each tag that has its own interface. */
 const HTML_INTERFACES: Record<string, string> = {
-  a: "Anchor", area: "Area", audio: "Audio", base: "Base", blockquote: "Quote", q: "Quote", body: "Body", br: "BR", button: "Button",
-  canvas: "Canvas", caption: "TableCaption", col: "TableCol", colgroup: "TableCol", data: "Data", datalist: "DataList", del: "Mod",
-  ins: "Mod", details: "Details", dialog: "Dialog", dir: "Directory", div: "Div", dl: "DList", embed: "Embed", fieldset: "FieldSet",
-  font: "Font", form: "Form", frame: "Frame", frameset: "FrameSet", h1: "Heading", h2: "Heading", h3: "Heading", h4: "Heading",
-  h5: "Heading", h6: "Heading", head: "Head", hr: "HR", html: "Html", iframe: "IFrame", img: "Image", input: "Input", label: "Label",
-  legend: "Legend", li: "LI", link: "Link", map: "Map", marquee: "Marquee", menu: "Menu", meta: "Meta", meter: "Meter", object: "Object",
-  ol: "OList", optgroup: "OptGroup", option: "Option", output: "Output", p: "Paragraph", param: "Param", picture: "Picture", pre: "Pre",
-  listing: "Pre", xmp: "Pre", progress: "Progress", script: "Script", select: "Select", slot: "Slot", source: "Source", span: "Span",
-  style: "Style", table: "Table", tbody: "TableSection", tfoot: "TableSection", thead: "TableSection", td: "TableCell", th: "TableCell",
-  textarea: "TextArea", time: "Time", title: "Title", tr: "TableRow", track: "Track", ul: "UList", video: "Video",
+  a: "Anchor",
+  area: "Area",
+  audio: "Audio",
+  base: "Base",
+  blockquote: "Quote",
+  q: "Quote",
+  body: "Body",
+  br: "BR",
+  button: "Button",
+  canvas: "Canvas",
+  caption: "TableCaption",
+  col: "TableCol",
+  colgroup: "TableCol",
+  data: "Data",
+  datalist: "DataList",
+  del: "Mod",
+  ins: "Mod",
+  details: "Details",
+  dialog: "Dialog",
+  dir: "Directory",
+  div: "Div",
+  dl: "DList",
+  embed: "Embed",
+  fieldset: "FieldSet",
+  font: "Font",
+  form: "Form",
+  frame: "Frame",
+  frameset: "FrameSet",
+  h1: "Heading",
+  h2: "Heading",
+  h3: "Heading",
+  h4: "Heading",
+  h5: "Heading",
+  h6: "Heading",
+  head: "Head",
+  hr: "HR",
+  html: "Html",
+  iframe: "IFrame",
+  img: "Image",
+  input: "Input",
+  label: "Label",
+  legend: "Legend",
+  li: "LI",
+  link: "Link",
+  map: "Map",
+  marquee: "Marquee",
+  menu: "Menu",
+  meta: "Meta",
+  meter: "Meter",
+  object: "Object",
+  ol: "OList",
+  optgroup: "OptGroup",
+  option: "Option",
+  output: "Output",
+  p: "Paragraph",
+  param: "Param",
+  picture: "Picture",
+  pre: "Pre",
+  listing: "Pre",
+  xmp: "Pre",
+  progress: "Progress",
+  script: "Script",
+  select: "Select",
+  slot: "Slot",
+  source: "Source",
+  span: "Span",
+  style: "Style",
+  table: "Table",
+  tbody: "TableSection",
+  tfoot: "TableSection",
+  thead: "TableSection",
+  td: "TableCell",
+  th: "TableCell",
+  textarea: "TextArea",
+  time: "Time",
+  title: "Title",
+  tr: "TableRow",
+  track: "Track",
+  ul: "UList",
+  video: "Video",
 };
 const HTML_PLAIN = new Set(
-  "abbr address article aside b bdi bdo cite code dd dfn dt em figcaption figure footer header hgroup i kbd main mark nav noscript rp rt ruby s samp search section small strong sub summary sup u var wbr acronym basefont big center nobr noembed noframes plaintext rb rtc strike tt".split(" "),
+  "abbr address article aside b bdi bdo cite code dd dfn dt em figcaption figure footer header hgroup i kbd main mark nav noscript rp rt ruby s samp search section small strong sub summary sup u var wbr acronym basefont big center nobr noembed noframes plaintext rb rtc strike tt".split(
+    " ",
+  ),
 );
 
 const URL_ATTRIBUTES = new Set(["href", "src", "action", "cite", "data"]);
@@ -1211,18 +1305,38 @@ export class SVGGraphicsElement extends SVGElement {}
 export class SVGGeometryElement extends SVGGraphicsElement {}
 
 const SVG_INTERFACES: Record<string, [string, ElementClass]> = {
-  svg: ["SVGSVGElement", SVGGraphicsElement], g: ["SVGGElement", SVGGraphicsElement], defs: ["SVGDefsElement", SVGGraphicsElement],
-  use: ["SVGUseElement", SVGGraphicsElement], image: ["SVGImageElement", SVGGraphicsElement], switch: ["SVGSwitchElement", SVGGraphicsElement],
-  a: ["SVGAElement", SVGGraphicsElement], foreignObject: ["SVGForeignObjectElement", SVGGraphicsElement],
-  text: ["SVGTextElement", SVGGraphicsElement], tspan: ["SVGTSpanElement", SVGGraphicsElement], textPath: ["SVGTextPathElement", SVGGraphicsElement],
-  path: ["SVGPathElement", SVGGeometryElement], rect: ["SVGRectElement", SVGGeometryElement], circle: ["SVGCircleElement", SVGGeometryElement],
-  ellipse: ["SVGEllipseElement", SVGGeometryElement], line: ["SVGLineElement", SVGGeometryElement],
-  polyline: ["SVGPolylineElement", SVGGeometryElement], polygon: ["SVGPolygonElement", SVGGeometryElement],
-  symbol: ["SVGSymbolElement", SVGElement], marker: ["SVGMarkerElement", SVGElement], pattern: ["SVGPatternElement", SVGElement],
-  mask: ["SVGMaskElement", SVGElement], clipPath: ["SVGClipPathElement", SVGElement], filter: ["SVGFilterElement", SVGElement],
-  linearGradient: ["SVGLinearGradientElement", SVGElement], radialGradient: ["SVGRadialGradientElement", SVGElement],
-  stop: ["SVGStopElement", SVGElement], title: ["SVGTitleElement", SVGElement], desc: ["SVGDescElement", SVGElement],
-  metadata: ["SVGMetadataElement", SVGElement], style: ["SVGStyleElement", SVGElement], script: ["SVGScriptElement", SVGElement],
+  svg: ["SVGSVGElement", SVGGraphicsElement],
+  g: ["SVGGElement", SVGGraphicsElement],
+  defs: ["SVGDefsElement", SVGGraphicsElement],
+  use: ["SVGUseElement", SVGGraphicsElement],
+  image: ["SVGImageElement", SVGGraphicsElement],
+  switch: ["SVGSwitchElement", SVGGraphicsElement],
+  a: ["SVGAElement", SVGGraphicsElement],
+  foreignObject: ["SVGForeignObjectElement", SVGGraphicsElement],
+  text: ["SVGTextElement", SVGGraphicsElement],
+  tspan: ["SVGTSpanElement", SVGGraphicsElement],
+  textPath: ["SVGTextPathElement", SVGGraphicsElement],
+  path: ["SVGPathElement", SVGGeometryElement],
+  rect: ["SVGRectElement", SVGGeometryElement],
+  circle: ["SVGCircleElement", SVGGeometryElement],
+  ellipse: ["SVGEllipseElement", SVGGeometryElement],
+  line: ["SVGLineElement", SVGGeometryElement],
+  polyline: ["SVGPolylineElement", SVGGeometryElement],
+  polygon: ["SVGPolygonElement", SVGGeometryElement],
+  symbol: ["SVGSymbolElement", SVGElement],
+  marker: ["SVGMarkerElement", SVGElement],
+  pattern: ["SVGPatternElement", SVGElement],
+  mask: ["SVGMaskElement", SVGElement],
+  clipPath: ["SVGClipPathElement", SVGElement],
+  filter: ["SVGFilterElement", SVGElement],
+  linearGradient: ["SVGLinearGradientElement", SVGElement],
+  radialGradient: ["SVGRadialGradientElement", SVGElement],
+  stop: ["SVGStopElement", SVGElement],
+  title: ["SVGTitleElement", SVGElement],
+  desc: ["SVGDescElement", SVGElement],
+  metadata: ["SVGMetadataElement", SVGElement],
+  style: ["SVGStyleElement", SVGElement],
+  script: ["SVGScriptElement", SVGElement],
   view: ["SVGViewElement", SVGElement],
 };
 /** Every SVG element interface by name, e.g. `SVGPathElement`. */

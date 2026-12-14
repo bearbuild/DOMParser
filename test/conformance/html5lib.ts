@@ -103,9 +103,13 @@ export function runCase(c: Case): string {
   if (c.fragment === null) return dump(parser.parseFromString(c.data, "text/html")).join("\n");
   const doc = parser.parseFromString("<!DOCTYPE html>", "text/html");
   const [first, second] = c.fragment.split(" ");
-  const context = second === undefined ? doc.createElement(first!) : doc.createElementNS(first === "svg" ? "http://www.w3.org/2000/svg" : "http://www.w3.org/1998/Math/MathML", second);
+  const context =
+    second === undefined
+      ? doc.createElement(first!)
+      : doc.createElementNS(first === "svg" ? "http://www.w3.org/2000/svg" : "http://www.w3.org/1998/Math/MathML", second);
   context.innerHTML = c.data;
-  const root = context.localName === "template" && context.namespaceURI === "http://www.w3.org/1999/xhtml" ? (context as unknown as { content: Node }).content : context;
+  const root =
+    context.localName === "template" && context.namespaceURI === "http://www.w3.org/1999/xhtml" ? (context as unknown as { content: Node }).content : context;
   return dump(root).join("\n");
 }
 
@@ -133,7 +137,10 @@ if (import.meta.main) {
       continue;
     }
     failed.push(`${c.file}#${c.index}`);
-    if (process.argv.includes("-v")) console.log(`${c.file}#${c.index}${c.fragment ? ` (fragment: ${c.fragment})` : ""}\n  data: ${JSON.stringify(c.data.slice(0, 200))}\n--- expected\n${c.expected}\n--- actual\n${actual}\n`);
+    if (process.argv.includes("-v"))
+      console.log(
+        `${c.file}#${c.index}${c.fragment ? ` (fragment: ${c.fragment})` : ""}\n  data: ${JSON.stringify(c.data.slice(0, 200))}\n--- expected\n${c.expected}\n--- actual\n${actual}\n`,
+      );
   }
   console.log(`${pass} of ${cases.length} pass`);
   if (process.argv.includes("--ids")) console.log(JSON.stringify(failed));

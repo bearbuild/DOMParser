@@ -30,7 +30,17 @@ export interface Outcome {
   detail: string;
 }
 
-const SUITES = ["xmltest/xmltest.xml", "sun/sun-valid.xml", "sun/sun-invalid.xml", "sun/sun-not-wf.xml", "oasis/oasis.xml", "ibm/ibm_oasis_invalid.xml", "ibm/ibm_oasis_not-wf.xml", "ibm/ibm_oasis_valid.xml", "japanese/japanese.xml"];
+const SUITES = [
+  "xmltest/xmltest.xml",
+  "sun/sun-valid.xml",
+  "sun/sun-invalid.xml",
+  "sun/sun-not-wf.xml",
+  "oasis/oasis.xml",
+  "ibm/ibm_oasis_invalid.xml",
+  "ibm/ibm_oasis_not-wf.xml",
+  "ibm/ibm_oasis_valid.xml",
+  "japanese/japanese.xml",
+];
 
 /** Every applicable case. The suite's own index files are read with this package's parser. */
 export async function loadCases(): Promise<Case[]> {
@@ -75,7 +85,15 @@ export async function loadCases(): Promise<Case[]> {
 
 /** James Clark's first canonical form: no declaration, doctype or comments; sorted attributes. */
 function canonical(node: Node): string {
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\t/g, "&#9;").replace(/\n/g, "&#10;").replace(/\r/g, "&#13;");
+  const esc = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/\t/g, "&#9;")
+      .replace(/\n/g, "&#10;")
+      .replace(/\r/g, "&#13;");
   switch (node.nodeType) {
     case 9:
       return Array.from(node.childNodes, canonical).join("");
@@ -131,7 +149,12 @@ export async function runCase(c: Case): Promise<Outcome> {
     // The second canonical form prefixes a doctype listing notations, which the DOM does not expose.
     const expected = (await readXml(path.join(XMLCONF, c.output))).replace(/<!DOCTYPE [^\]]*\]>\n/, "");
     const actual = canonical(doc);
-    if (actual !== expected) return { id: c.id, ok: false, detail: `canonical form differs:\n  expected ${JSON.stringify(expected.slice(0, 300))}\n  actual   ${JSON.stringify(actual.slice(0, 300))}` };
+    if (actual !== expected)
+      return {
+        id: c.id,
+        ok: false,
+        detail: `canonical form differs:\n  expected ${JSON.stringify(expected.slice(0, 300))}\n  actual   ${JSON.stringify(actual.slice(0, 300))}`,
+      };
   }
   return { id: c.id, ok: true, detail: "" };
 }
@@ -146,7 +169,9 @@ if (import.meta.main) {
     n[o.ok ? 0 : 1]++;
     if (!o.ok) failures.push({ ...o, c });
   }
-  for (const f of failures) if (process.argv.includes("-v")) console.log(`${f.id} [${f.c.type}, entities=${f.c.entities}] ${f.c.file}\n   ${f.c.description.slice(0, 140)}\n   ${f.detail}`);
+  for (const f of failures)
+    if (process.argv.includes("-v"))
+      console.log(`${f.id} [${f.c.type}, entities=${f.c.entities}] ${f.c.file}\n   ${f.c.description.slice(0, 140)}\n   ${f.detail}`);
   for (const [type, [ok, bad]] of Object.entries(counts)) console.log(`${type.padEnd(8)} ${ok} / ${ok + bad}`);
   console.log(`${cases.length - failures.length} of ${cases.length} pass`);
   if (process.argv.includes("--ids")) console.log(JSON.stringify(failures.map((f) => f.id)));
