@@ -2,6 +2,7 @@
 
 use crate::atoms::{self, NS_XMLNS};
 use crate::dom::{Doc, CDATA, COMMENT, DOC_NODE, TEXT};
+use crate::dtd::{self, Dtd};
 use std::borrow::Cow;
 use uppsala::{PullEvent, PullParser, XmlError};
 
@@ -26,8 +27,56 @@ impl From<XmlError> for ParseError {
 
 pub fn parse_document(input: &str) -> Result<Doc, ParseError> {
     let mut doc = Doc::new(false);
-    build(input, &mut doc, DOC_NODE, false)?;
+    // Only a document with a DOCTYPE pays for any of this.
+    let Some((doctype, subset)) = dtd::find_doctype(input) else {
+        build(input, &mut doc, DOC_NODE, false, None)?;
+        return Ok(doc);
+    };
+    let (public_id, external) = dtd::external_id(&input[doctype.start..subset.as_ref().map_or(doctype.end, |s| s.start)]);
+    let standalone = input[..doctype.start].find("?>").is_some_and(|end| {
+        let decl = &input[..end];
+        decl.contains("standalone=\"yes\"") || decl.contains("standalone='yes'")
+    });
+    let dtd = Dtd::parse(subset.map_or("", |s| &input[s]), public_id, external, standalone);
+    if dtd.is_trivial() {
+        build(input, &mut doc, DOC_NODE, false, None)?;
+    } else if dtd.needs_expansion(&input[doctype.end..]) {
+        let body = dtd.expand_content(&input[doctype.end..], 0, 0).map_err(|message| ParseError { message, line: 0, column: 0 })?;
+        let source = [&input[..doctype.end], &body].concat();
+        build(&source, &mut doc, DOC_NODE, false, Some(&dtd))?;
+    } else {
+        build(input, &mut doc, DOC_NODE, false, Some(&dtd))?;
+    }
     Ok(doc)
+}
+
+/// Applies the DTD's attribute declarations to the element just appended: tokenized values are
+/// collapsed, and declared defaults are added for attributes the tag did not write.
+fn apply_attlist(doc: &mut Doc, el: u32, defs: &[dtd::AttDef], dtd: &Dtd) {
+    for def in defs {
+        let existing = atoms::lookup(&def.name).and_then(|a| doc.attr_index(el, a));
+        if let Some(i) = existing {
+            if def.tokenized {
+                let collapsed = dtd::collapse(&doc.attrs(el)[i].value);
+                doc.attrs_mut(el)[i].value = collapsed.into();
+            }
+            continue;
+        }
+        let Some(value) = def.default.as_deref().and_then(|raw| dtd.default_value(raw, def.tokenized)) else { continue };
+        let q = match def.name.split_once(':') {
+            None if def.name == "xmlns" => atoms::qname(NS_XMLNS, 0, atoms::A_XMLNS),
+            None => atoms::qname(0, 0, atoms::intern(&def.name)),
+            Some(("xmlns", local)) => atoms::qname(NS_XMLNS, atoms::A_XMLNS, atoms::intern(local)),
+            Some((prefix, local)) => {
+                let ns = doc.lookup_namespace(el, atoms::intern(prefix));
+                if ns == 0 {
+                    continue;
+                }
+                atoms::qname(ns, atoms::intern(prefix), atoms::intern(local))
+            }
+        };
+        doc.push_attr(el, q, &value);
+    }
 }
 
 const WRAPPER: &str = "domparser-fragment-context";
@@ -55,7 +104,7 @@ pub fn parse_fragment(doc: &mut Doc, namespaces: &[(String, String)], input: &st
     wrapped.push_str(WRAPPER);
     wrapped.push('>');
     let frag = doc.create_fragment();
-    match build(&wrapped, doc, frag, true) {
+    match build(&wrapped, doc, frag, true, None) {
         Ok(()) => Ok(frag),
         Err(mut e) => {
             doc.free_subtree(frag);
@@ -67,7 +116,8 @@ pub fn parse_fragment(doc: &mut Doc, namespaces: &[(String, String)], input: &st
     }
 }
 
-fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool) -> Result<(), ParseError> {
+fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool, dtd: Option<&Dtd>) -> Result<(), ParseError> {
+    let attlists = dtd.filter(|d| !d.attlists.is_empty());
     let mut parent = root;
     // In fragment mode the wrapper element stands for `root` itself.
     let mut depth: i32 = if wrapper { -1 } else { 0 };
@@ -114,6 +164,15 @@ fn build(input: &str, doc: &mut Doc, root: u32, wrapper: bool) -> Result<(), Par
                     push_plain(doc, a);
                 }
                 doc.append(parent, el);
+                if let Some(dtd) = attlists {
+                    let written = match &name.prefix {
+                        Some(p) => dtd.attlists.get(&format!("{p}:{}", name.local_name)),
+                        None => dtd.attlists.get(&*name.local_name),
+                    };
+                    if let Some(defs) = written {
+                        apply_attlist(doc, el, defs, dtd);
+                    }
+                }
                 parent = el;
             }
             PullEvent::EndElement { .. } => {

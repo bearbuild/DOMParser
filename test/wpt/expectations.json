@@ -4,16 +4,6 @@
    "HTMLCollection as a prototype should not allow getting .length on the base object"
   ]
  },
- "dom/nodes/Element-firstElementChild-entity-xhtml.xhtml": {
-  "fail": [
-   "Entity References"
-  ]
- },
- "dom/nodes/Element-firstElementChild-entity.svg": {
-  "fail": [
-   "Entity References"
-  ]
- },
  "dom/nodes/Element-matches.html": {
   "fail": [
    "In-document Element.matches: :target pseudo-class selector, matching the element referenced by the URL fragment identifier (with no refNodes): :target"

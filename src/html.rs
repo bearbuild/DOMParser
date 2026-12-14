@@ -163,6 +163,58 @@ impl TreeSink for Sink<'_> {
         }
     }
 
+    /// A selected option's content is mirrored into its select's <selectedcontent>.
+    fn maybe_clone_an_option_into_selectedcontent(&self, option: &u32) {
+        let mut doc = self.doc.borrow_mut();
+        let is = |doc: &Doc, n: u32, local: &str| {
+            let q = atoms::qn(doc.node(n).name);
+            doc.kind(n) == ELEMENT && q.ns == atoms::NS_HTML && atoms::atom_str(q.local) == local
+        };
+        let mut select = doc.node(*option).parent;
+        while select != 0 && !is(&doc, select, "select") {
+            select = doc.node(select).parent;
+        }
+        if select == 0 {
+            return;
+        }
+        let selected_attr = atoms::intern("selected");
+        let (mut target, mut first, mut chosen) = (0, 0, 0);
+        let mut n = doc.node(select).first_child;
+        while n != 0 {
+            if target == 0 && is(&doc, n, "selectedcontent") {
+                target = n;
+            }
+            if is(&doc, n, "option") {
+                if first == 0 {
+                    first = n;
+                }
+                if doc.attr(n, selected_attr).is_some() {
+                    chosen = n;
+                }
+            }
+            n = doc.next_preorder(n, select);
+        }
+        if target == 0 || (if chosen != 0 { chosen } else { first }) != *option {
+            return;
+        }
+        loop {
+            let c = doc.node(target).first_child;
+            if c == 0 {
+                break;
+            }
+            doc.detach(c);
+            doc.free_subtree(c);
+        }
+        let mut c = doc.node(*option).first_child;
+        while c != 0 {
+            let d: *mut Doc = &mut **doc;
+            // SAFETY: clone_node supports aliasing source and destination.
+            let copy = unsafe { crate::dom::clone_node(d, c, d, true) };
+            doc.append(target, copy);
+            c = doc.node(c).next;
+        }
+    }
+
     fn is_mathml_annotation_xml_integration_point(&self, handle: &u32) -> bool {
         let doc = self.doc.borrow();
         let q = atoms::qn(doc.node(*handle).name);

@@ -1,0 +1,5 @@
+{
+ "ibm-valid-P29-ibm29v01.xml": "The expected output includes a processing instruction from inside the DTD, which the DOM does not expose",
+ "o-p04pass1": "Well-formed XML 1.0 but not namespace-well-formed (colons in names with unbound prefixes): a namespace-aware parser must reject it",
+ "o-p05pass1": "Well-formed XML 1.0 but not namespace-well-formed (colons in names with unbound prefixes): a namespace-aware parser must reject it"
+}
