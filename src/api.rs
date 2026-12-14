@@ -4,7 +4,7 @@
 
 use crate::atoms::{self, Atom};
 use crate::dom::{self, Doc};
-use crate::{html, select, serialize, xml};
+use crate::{html, select, serialize, xml, xpath};
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use std::cell::RefCell;
@@ -493,5 +493,45 @@ pub fn set_attr_ns(d: u32, el: u32, q: u32, value: String) {
             Some(i) => doc.attrs_mut(el)[i].value = value.into(),
             None => doc.push_attr(el, q, &value),
         }
+    })
+}
+
+// ---- xpath ----
+
+/// The distinct namespace prefixes an XPath expression uses, or the message of its syntax error.
+#[napi]
+pub fn xpath_prefixes(expression: String) -> Either<Vec<String>, String> {
+    match xpath::compile(&expression) {
+        Ok(parsed) => Either::A(parsed.prefixes.clone()),
+        Err(message) => Either::B(message),
+    }
+}
+
+/// Evaluates an XPath expression from `node`, with one namespace per prefix it uses.
+/// `want`: 0 the expression's own type, 1 number, 2 string, 3 boolean, 4 a node-set, 5 the
+/// first node of a node-set. Node-sets come back in document order. Null when a node-set is
+/// wanted from an expression of another type.
+#[napi]
+pub fn xpath_evaluate(d: u32, node: u32, expression: String, namespaces: Vec<String>, want: u32) -> Option<Either4<f64, String, bool, Uint32Array>> {
+    let parsed = xpath::compile(&expression).expect("expression was checked by xpath_prefixes");
+    let want = match want {
+        0 => xpath::Want::Any,
+        1 => xpath::Want::Num,
+        2 => xpath::Want::Str,
+        3 => xpath::Want::Bool,
+        4 => xpath::Want::Nodes,
+        _ => xpath::Want::First,
+    };
+    let namespaces: Vec<&str> = namespaces.iter().map(String::as_str).collect();
+    with(d, |doc| {
+        Some(match xpath::evaluate(doc, node, &parsed, &namespaces, want)? {
+            xpath::Value::Num(n) => Either4::A(n),
+            xpath::Value::Str(s) => Either4::B(s),
+            xpath::Value::Bool(b) => Either4::C(b),
+            xpath::Value::Nodes(nodes) => {
+                let ids: Vec<u32> = nodes.iter().map(|n| if n.attr == 0 { n.node } else { doc.attr_node(n.node, n.attr as usize - 1) }).collect();
+                Either4::D(Uint32Array::new(ids))
+            }
+        })
     })
 }

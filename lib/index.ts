@@ -8,10 +8,12 @@ import { Attr, DOMTokenList, Element, HTMLCollection, NamedNodeMap, SVGAnimatedS
 import { CSSStyleDeclaration } from "./style.ts";
 import { DOMImplementation, Document, DocumentFragment, DocumentType, XMLDocument, getDefaultDocument } from "./document.ts";
 import { DOMParser, XMLSerializer } from "./parser.ts";
+import { XPathEvaluator, XPathExpression, XPathResult } from "./xpath.ts";
 
 export { Node, NodeList, CharacterData, Text, CDATASection, Comment, ProcessingInstruction };
 export { Element, Attr, NamedNodeMap, HTMLCollection, DOMTokenList, CSSStyleDeclaration, SVGAnimatedString };
 export { Document, XMLDocument, DocumentType, DocumentFragment, DOMImplementation, DOMParser, XMLSerializer };
+export { XPathEvaluator, XPathExpression, XPathResult };
 export type { DOMParserSupportedType } from "./parser.ts";
 
 export const { HTMLElement, HTMLUnknownElement, HTMLTemplateElement } = htmlInterfaces;
@@ -41,6 +43,9 @@ export const globals = {
   DOMImplementation,
   DOMParser,
   XMLSerializer,
+  XPathEvaluator,
+  XPathExpression,
+  XPathResult,
   ...htmlInterfaces,
   ...svgInterfaces,
 };
