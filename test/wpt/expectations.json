@@ -1,0 +1,3379 @@
+{
+ "dom/collections/HTMLCollection-as-prototype.html": {
+  "fail": [
+   "HTMLCollection as a prototype should not allow getting .length on the base object"
+  ]
+ },
+ "dom/collections/HTMLCollection-delete.html": {
+  "fail": [
+   "Loose id"
+  ]
+ },
+ "dom/collections/HTMLCollection-own-props.html": {
+  "fail": [
+   "Setting non-array index while named property exists (loose)"
+  ]
+ },
+ "dom/collections/HTMLCollection-supported-property-indices.html": {
+  "fail": [
+   "Handling of property names that look like negative integers"
+  ]
+ },
+ "dom/collections/HTMLCollection-supported-property-names.html": {
+  "fail": [
+   "Object.getOwnPropertyNames on HTMLCollection"
+  ]
+ },
+ "dom/nodes/DOMImplementation-createHTMLDocument-with-saved-implementation.html": {
+  "fail": [
+   "createHTMLDocument(): from a saved and detached implementation does not return null"
+  ]
+ },
+ "dom/nodes/Document-URL.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-adoptNode.html": {
+  "fail": [
+   "Adopting an Element called 'x<' should work."
+  ]
+ },
+ "dom/nodes/Document-base-url-not-live.window.js": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-characterSet-normalization-1.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-characterSet-normalization-2.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-cloneNode-about-base-url-relative.window.js": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-cloneNode-about-base-url.window.js": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-cloneNode-base-url.window.js": {
+  "fail": [
+   "Deep clone of a document with a <base>"
+  ]
+ },
+ "dom/nodes/Document-cloneNode-srcdoc-base-url.window.js": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_bmp.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_css.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_datauri_02.html": {
+  "status": "TIMEOUT"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_gif.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_html.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_javascripturi.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_jpg.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_mimeheader_01.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_mimeheader_02.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_mimeheader_03.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_png.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_txt.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/contenttype_xml.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Document-contentType/contentType/xhr_responseType_document.html": {
+  "fail": [
+   "xhr_responseType_document"
+  ]
+ },
+ "dom/nodes/Document-createElement.html": {
+  "fail": [
+   "createElement(\"\") in XHTML document",
+   "createElement(\"\") in XML document",
+   "createElement(\"-foo\") in XHTML document",
+   "createElement(\"-foo\") in XML document",
+   "createElement(\".foo\") in XHTML document",
+   "createElement(\".foo\") in XML document",
+   "createElement(\"1:foo\") in XHTML document",
+   "createElement(\"1:foo\") in XML document",
+   "createElement(\"1foo\") in XHTML document",
+   "createElement(\"1foo\") in XML document",
+   "createElement(\":\") in XHTML document",
+   "createElement(\":\") in XML document",
+   "createElement(\":foo\") in XHTML document",
+   "createElement(\":foo\") in XML document",
+   "createElement(\"<foo\") in XHTML document",
+   "createElement(\"<foo\") in XML document",
+   "createElement(\"<foo>\") in XHTML document",
+   "createElement(\"<foo>\") in XML document",
+   "createElement(\"FOO\") in XHTML document",
+   "createElement(\"FOO\") in XML document",
+   "createElement(\"\\ufffffoo\") in XHTML document",
+   "createElement(\"\\ufffffoo\") in XML document",
+   "createElement(\"f1oo\") in XHTML document",
+   "createElement(\"f1oo\") in XML document",
+   "createElement(\"f::oo\") in XHTML document",
+   "createElement(\"f::oo\") in XML document",
+   "createElement(\"f::oo:\") in XHTML document",
+   "createElement(\"f::oo:\") in XML document",
+   "createElement(\"f:o:o\") in XHTML document",
+   "createElement(\"f:o:o\") in XML document",
+   "createElement(\"f:oo\") in XHTML document",
+   "createElement(\"f:oo\") in XML document",
+   "createElement(\"f<oo\") in XHTML document",
+   "createElement(\"f<oo\") in XML document",
+   "createElement(\"f\\uffffoo\") in XHTML document",
+   "createElement(\"f\\uffffoo\") in XML document",
+   "createElement(\"fo o\") in XHTML document",
+   "createElement(\"fo o\") in XML document",
+   "createElement(\"foo\") in XHTML document",
+   "createElement(\"foo\") in XML document",
+   "createElement(\"foo1\") in XHTML document",
+   "createElement(\"foo1\") in XML document",
+   "createElement(\"foo:\") in XHTML document",
+   "createElement(\"foo:\") in XML document",
+   "createElement(\"foo:0\") in XHTML document",
+   "createElement(\"foo:0\") in XML document",
+   "createElement(\"foo:_\") in XHTML document",
+   "createElement(\"foo:_\") in XML document",
+   "createElement(\"foo:fooெ\") in XHTML document",
+   "createElement(\"foo:fooெ\") in XML document",
+   "createElement(\"foo:ெ\") in XHTML document",
+   "createElement(\"foo:ெ\") in XML document",
+   "createElement(\"foo>\") in XHTML document",
+   "createElement(\"foo>\") in XML document",
+   "createElement(\"foo\\uffff\") in XHTML document",
+   "createElement(\"foo\\uffff\") in XML document",
+   "createElement(\"foo}\") in XHTML document",
+   "createElement(\"foo}\") in XML document",
+   "createElement(\"fooெ\") in XHTML document",
+   "createElement(\"fooெ\") in XML document",
+   "createElement(\"fooெ:foo\") in XHTML document",
+   "createElement(\"fooெ:foo\") in XML document",
+   "createElement(\"f}oo\") in XHTML document",
+   "createElement(\"f}oo\") in XML document",
+   "createElement(\"fெ\") in XHTML document",
+   "createElement(\"fெ\") in XML document",
+   "createElement(\"marK\") in XHTML document",
+   "createElement(\"marK\") in XML document",
+   "createElement(\"math\") in XHTML document",
+   "createElement(\"math\") in XML document",
+   "createElement(\"svg\") in XHTML document",
+   "createElement(\"svg\") in XML document",
+   "createElement(\"xml\") in XHTML document",
+   "createElement(\"xml\") in XML document",
+   "createElement(\"xml:foo\") in XHTML document",
+   "createElement(\"xml:foo\") in XML document",
+   "createElement(\"xmlfoo\") in XHTML document",
+   "createElement(\"xmlfoo\") in XML document",
+   "createElement(\"xmlfoo:bar\") in XHTML document",
+   "createElement(\"xmlfoo:bar\") in XML document",
+   "createElement(\"xmlns\") in XHTML document",
+   "createElement(\"xmlns\") in XML document",
+   "createElement(\"xmlns:foo\") in XHTML document",
+   "createElement(\"xmlns:foo\") in XML document",
+   "createElement(\"}foo\") in XHTML document",
+   "createElement(\"}foo\") in XML document",
+   "createElement(\"İnput\") in XHTML document",
+   "createElement(\"İnput\") in XML document",
+   "createElement(\"ınput\") in XHTML document",
+   "createElement(\"ınput\") in XML document",
+   "createElement(\"̀\") in XHTML document",
+   "createElement(\"̀\") in XML document",
+   "createElement(\"̀foo\") in XHTML document",
+   "createElement(\"̀foo\") in XML document",
+   "createElement(null) in XHTML document",
+   "createElement(null) in XML document",
+   "createElement(undefined) in XHTML document",
+   "createElement(undefined) in XML document"
+  ]
+ },
+ "dom/nodes/Document-createElementNS.html": {
+  "fail": [
+   "createElementNS test in HTML document: \"\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"\",\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"/\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"/\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"foo:\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"foo:\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"foo:\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"foo:\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"foo:\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"foo:\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"foo:\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"-foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\".foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"<foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"a:0\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:!\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:#\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:$\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:%\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:&\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:'\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:(\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:)\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:*\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:+\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:,\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:/\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:;\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:<\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:=\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:@\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:[\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:\\\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:\\\\\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:]\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:^\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:`\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:a \",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:{\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:}\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"namespaceURI:~\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"xml:test\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://example.com/\",\"xmlns:test\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"f1oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"foo1\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"foo:xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"xml\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"xmlfoo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/2000/xmlns/\",null,\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/XML/1998/namespace\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/XML/1998/namespace\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/XML/1998/namespace\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/XML/1998/namespace\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/XML/1998/namespaces\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: \"http://www.w3.org/xml/1998/namespace\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: null,\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"-foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\".foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\":\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"<foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"<foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"^^\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"f:o:o\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: null,\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: null,\"fo o\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: null,\"null:xml\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: null,\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: null,\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: null,\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: null,\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: null,\"}foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: undefined,\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: undefined,\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: undefined,\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: undefined,\"f::oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: undefined,\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: undefined,\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in HTML document: undefined,\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: undefined,\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: undefined,\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in HTML document: undefined,\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"\",\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"\",null,null",
+   "createElementNS test in XHTML document: \"/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"/\",\"f1oo\",null",
+   "createElementNS test in XHTML document: \"/\",\"f:oo\",null",
+   "createElementNS test in XHTML document: \"/\",\"foo\",null",
+   "createElementNS test in XHTML document: \"/\",\"foo1\",null",
+   "createElementNS test in XHTML document: \"/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"/\",\"xml\",null",
+   "createElementNS test in XHTML document: \"/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"/\",\"xmlfoo\",null",
+   "createElementNS test in XHTML document: \"/\",\"xmlfoo:bar\",null",
+   "createElementNS test in XHTML document: \"/\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"/\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"/\",null,null",
+   "createElementNS test in XHTML document: \"foo:\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"foo:\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"foo:\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"foo:\",\"f1oo\",null",
+   "createElementNS test in XHTML document: \"foo:\",\"f:oo\",null",
+   "createElementNS test in XHTML document: \"foo:\",\"foo\",null",
+   "createElementNS test in XHTML document: \"foo:\",\"foo1\",null",
+   "createElementNS test in XHTML document: \"foo:\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"foo:\",\"xml\",null",
+   "createElementNS test in XHTML document: \"foo:\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"foo:\",\"xmlfoo\",null",
+   "createElementNS test in XHTML document: \"foo:\",\"xmlfoo:bar\",null",
+   "createElementNS test in XHTML document: \"foo:\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"foo:\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"foo:\",null,null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"-foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\".foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"0:a\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"<foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"XML:foo\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"XMLNS\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"XMLNS:foo\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"_:_\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"_:h0\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"_:test\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"a-b:c\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"a.b:c\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"a:0\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"a:_\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"a:aெ\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"a:̀\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"a:;\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"a:ெ\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"aெ:a\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"f1oo\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"f::oo\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"f:o:o\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"f:oo\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"fo<o\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"foo\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"foo1\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"l_:_\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:!\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:#\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:$\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:%\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:&\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:'\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:(\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:)\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:*\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:+\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:,\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:/\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:;\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:<\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:=\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:@\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:[\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:\\\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:\\\\\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:]\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:^\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:`\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:a \",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:{\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:}\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"namespaceURI:~\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"ns0:test\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"ns:_0\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"ns:a0\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"prefix::local\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"test:xmlns\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"xml\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"xml:test\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"xmlfoo\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"xmlfoo:bar\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"xmlns:test\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"̀:a\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\";:a\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",\"ெ:a\",null",
+   "createElementNS test in XHTML document: \"http://example.com/\",null,null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"f1oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"foo1\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"foo:xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"xml\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"xmlfoo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"xmlns\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",\"xmlns:foo\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/2000/xmlns/\",null,\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"f1oo\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"f:oo\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"foo\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"foo1\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"xml\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"xml:foo\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlfoo\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlfoo:bar\",null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespace\",null,null",
+   "createElementNS test in XHTML document: \"http://www.w3.org/XML/1998/namespaces\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: \"http://www.w3.org/xml/1998/namespace\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: null,\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"-foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\".foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\":\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"<foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"<foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"\\ufffffoo\",null",
+   "createElementNS test in XHTML document: null,\"^^\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"f1oo\",null",
+   "createElementNS test in XHTML document: null,\"f:o:o\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: null,\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: null,\"f<oo\",null",
+   "createElementNS test in XHTML document: null,\"f\\uffffoo\",null",
+   "createElementNS test in XHTML document: null,\"fo o\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"foo\",null",
+   "createElementNS test in XHTML document: null,\"foo1\",null",
+   "createElementNS test in XHTML document: null,\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\"foo\\uffff\",null",
+   "createElementNS test in XHTML document: null,\"foo}\",null",
+   "createElementNS test in XHTML document: null,\"f}oo\",null",
+   "createElementNS test in XHTML document: null,\"null:xml\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: null,\"xml\",null",
+   "createElementNS test in XHTML document: null,\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: null,\"xmlfoo\",null",
+   "createElementNS test in XHTML document: null,\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: null,\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: null,\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: null,\"}foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: null,\";foo\",null",
+   "createElementNS test in XHTML document: null,\"ெfoo\",null",
+   "createElementNS test in XHTML document: null,null,null",
+   "createElementNS test in XHTML document: null,undefined,null",
+   "createElementNS test in XHTML document: undefined,\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: undefined,\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: undefined,\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: undefined,\"f1oo\",null",
+   "createElementNS test in XHTML document: undefined,\"f::oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: undefined,\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: undefined,\"foo\",null",
+   "createElementNS test in XHTML document: undefined,\"foo1\",null",
+   "createElementNS test in XHTML document: undefined,\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XHTML document: undefined,\"xml\",null",
+   "createElementNS test in XHTML document: undefined,\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: undefined,\"xmlfoo\",null",
+   "createElementNS test in XHTML document: undefined,\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: undefined,\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: undefined,\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XHTML document: undefined,null,null",
+   "createElementNS test in XHTML document: undefined,undefined,null",
+   "createElementNS test in XML document: \"\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"\",\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"\",null,null",
+   "createElementNS test in XML document: \"/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"/\",\"f1oo\",null",
+   "createElementNS test in XML document: \"/\",\"f:oo\",null",
+   "createElementNS test in XML document: \"/\",\"foo\",null",
+   "createElementNS test in XML document: \"/\",\"foo1\",null",
+   "createElementNS test in XML document: \"/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"/\",\"xml\",null",
+   "createElementNS test in XML document: \"/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"/\",\"xmlfoo\",null",
+   "createElementNS test in XML document: \"/\",\"xmlfoo:bar\",null",
+   "createElementNS test in XML document: \"/\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"/\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"/\",null,null",
+   "createElementNS test in XML document: \"foo:\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"foo:\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"foo:\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"foo:\",\"f1oo\",null",
+   "createElementNS test in XML document: \"foo:\",\"f:oo\",null",
+   "createElementNS test in XML document: \"foo:\",\"foo\",null",
+   "createElementNS test in XML document: \"foo:\",\"foo1\",null",
+   "createElementNS test in XML document: \"foo:\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"foo:\",\"xml\",null",
+   "createElementNS test in XML document: \"foo:\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"foo:\",\"xmlfoo\",null",
+   "createElementNS test in XML document: \"foo:\",\"xmlfoo:bar\",null",
+   "createElementNS test in XML document: \"foo:\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"foo:\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"foo:\",null,null",
+   "createElementNS test in XML document: \"http://example.com/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"-foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\".foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"0:a\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"<foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"XML:foo\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"XMLNS\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"XMLNS:foo\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"_:_\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"_:h0\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"_:test\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"a-b:c\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"a.b:c\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"a:0\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"a:_\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"a:aெ\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"a:̀\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"a:;\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"a:ெ\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"aெ:a\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"f1oo\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"f::oo\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"f:o:o\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"f:oo\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"fo<o\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"foo\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"foo1\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"l_:_\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:!\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:#\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:$\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:%\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:&\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:'\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:(\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:)\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:*\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:+\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:,\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:/\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:;\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:<\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:=\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:@\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:[\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:\\\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:\\\\\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:]\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:^\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:`\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:a \",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:{\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:}\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"namespaceURI:~\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"ns0:test\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"ns:_0\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"ns:a0\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"prefix::local\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"test:xmlns\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"xml\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"xml:test\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"xmlfoo\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"xmlfoo:bar\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"xmlns:test\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://example.com/\",\"̀:a\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\";:a\",null",
+   "createElementNS test in XML document: \"http://example.com/\",\"ெ:a\",null",
+   "createElementNS test in XML document: \"http://example.com/\",null,null",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"f1oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"foo1\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"foo:xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"xml\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"xmlfoo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"xmlns\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",\"xmlns:foo\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/2000/xmlns/\",null,\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"f1oo\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"f:oo\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"foo\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"foo1\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"xml\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"xml:foo\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlfoo\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlfoo:bar\",null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespace\",null,null",
+   "createElementNS test in XML document: \"http://www.w3.org/XML/1998/namespaces\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: \"http://www.w3.org/xml/1998/namespace\",\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: null,\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"-foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\".foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\":\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"<foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"<foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"\\ufffffoo\",null",
+   "createElementNS test in XML document: null,\"^^\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"f1oo\",null",
+   "createElementNS test in XML document: null,\"f:o:o\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: null,\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: null,\"f<oo\",null",
+   "createElementNS test in XML document: null,\"f\\uffffoo\",null",
+   "createElementNS test in XML document: null,\"fo o\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"foo\",null",
+   "createElementNS test in XML document: null,\"foo1\",null",
+   "createElementNS test in XML document: null,\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"foo>\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\"foo\\uffff\",null",
+   "createElementNS test in XML document: null,\"foo}\",null",
+   "createElementNS test in XML document: null,\"f}oo\",null",
+   "createElementNS test in XML document: null,\"null:xml\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: null,\"xml\",null",
+   "createElementNS test in XML document: null,\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: null,\"xmlfoo\",null",
+   "createElementNS test in XML document: null,\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: null,\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: null,\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: null,\"}foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: null,\";foo\",null",
+   "createElementNS test in XML document: null,\"ெfoo\",null",
+   "createElementNS test in XML document: null,null,null",
+   "createElementNS test in XML document: null,undefined,null",
+   "createElementNS test in XML document: undefined,\"\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: undefined,\"1foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: undefined,\":foo\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: undefined,\"f1oo\",null",
+   "createElementNS test in XML document: undefined,\"f::oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: undefined,\"f:oo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: undefined,\"foo\",null",
+   "createElementNS test in XML document: undefined,\"foo1\",null",
+   "createElementNS test in XML document: undefined,\"foo:\",\"INVALID_CHARACTER_ERR\"",
+   "createElementNS test in XML document: undefined,\"xml\",null",
+   "createElementNS test in XML document: undefined,\"xml:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: undefined,\"xmlfoo\",null",
+   "createElementNS test in XML document: undefined,\"xmlfoo:bar\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: undefined,\"xmlns\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: undefined,\"xmlns:foo\",\"NAMESPACE_ERR\"",
+   "createElementNS test in XML document: undefined,null,null",
+   "createElementNS test in XML document: undefined,undefined,null"
+  ]
+ },
+ "dom/nodes/Document-doctype.html": {
+  "fail": [
+   "Window document with doctype"
+  ]
+ },
+ "dom/nodes/Document-getElementById.html": {
+  "fail": [
+   "Calling document.getElementById with an empty string argument."
+  ]
+ },
+ "dom/nodes/Document-getElementsByTagName-xhtml.xhtml": {
+  "fail": [
+   "HTML element with uppercase tag name matches in XHTML documents"
+  ]
+ },
+ "dom/nodes/DocumentFragment-constructor.html": {
+  "fail": [
+   "Sets the owner document to the current global object associated document"
+  ]
+ },
+ "dom/nodes/Element-firstElementChild-entity-xhtml.xhtml": {
+  "fail": [
+   "Element-firstElementChild-entity-xhtml"
+  ]
+ },
+ "dom/nodes/Element-firstElementChild-entity.svg": {
+  "fail": [
+   "Element-firstElementChild-entity"
+  ]
+ },
+ "dom/nodes/Element-getElementsByClassName.html": {
+  "fail": [
+   "getElementsByClassName should work on disconnected subtrees."
+  ]
+ },
+ "dom/nodes/Element-getElementsByTagName-change-document-HTMLNess.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/Element-hasAttributes.html": {
+  "fail": [
+   "element.hasAttributes() must return false when the element does not have attribute."
+  ]
+ },
+ "dom/nodes/Element-matches-disabled-pseudo-class.html": {
+  "fail": [
+   "Input in disabled fieldset should match :disabled pseudo-class"
+  ]
+ },
+ "dom/nodes/Element-matches.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/Element-webkitMatchesSelector.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/MutationObserver-attributes.html": {
+  "fail": [
+   "attributes Element.id: update, no oldValue, mutation"
+  ]
+ },
+ "dom/nodes/MutationObserver-callback-arguments.html": {
+  "fail": [
+   "Callback is invoked with |this| value of MutationObserver and two arguments"
+  ]
+ },
+ "dom/nodes/MutationObserver-callback-order.window.js": {
+  "fail": [
+   "Mutation observers are notified in the order they were created",
+   "Mutation observers are notified in the order they were created, also when one observes a removed subtree",
+   "The mutation observer microtask is only queued once a record is queued for an observer"
+  ]
+ },
+ "dom/nodes/MutationObserver-callback-tricky.html": {
+  "fail": [
+   "Calling observe in callback should not lead to more calls",
+   "Disconnect and re-observe in callback should not lead to more calls"
+  ]
+ },
+ "dom/nodes/MutationObserver-characterData.html": {
+  "fail": [
+   "characterData Text.data: simple mutation without oldValue"
+  ]
+ },
+ "dom/nodes/MutationObserver-childList.html": {
+  "fail": [
+   "childList Node.nodeValue: no mutation"
+  ]
+ },
+ "dom/nodes/MutationObserver-cross-realm-callback-report-exception.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/MutationObserver-disconnect.html": {
+  "fail": [
+   "subtree mutations"
+  ]
+ },
+ "dom/nodes/MutationObserver-document.html": {
+  "fail": [
+   "parser insertion mutations",
+   "parser script insertion mutation",
+   "setup test"
+  ]
+ },
+ "dom/nodes/MutationObserver-inner-outer.html": {
+  "fail": [
+   "innerHTML mutation"
+  ]
+ },
+ "dom/nodes/MutationObserver-overlapping-registrations.html": {
+  "fail": [
+   "Observers registered on separate targets do not share registrations"
+  ]
+ },
+ "dom/nodes/MutationObserver-sanity.html": {
+  "fail": [
+   "Should throw if none of childList, attributes, characterData are true"
+  ]
+ },
+ "dom/nodes/MutationObserver-takeRecords.html": {
+  "fail": [
+   "unreachabled test"
+  ]
+ },
+ "dom/nodes/MutationObserver-textContent.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/MutationObserver-transient-registered-observers.window.js": {
+  "fail": [
+   "Mutations in a removed subtree are observed until mutation observers are notified"
+  ]
+ },
+ "dom/nodes/MutationObserver-xml-parser.xhtml": {
+  "status": "ERROR"
+ },
+ "dom/nodes/Node-appendChild-cereactions-vs-script.window.js": {
+  "fail": [
+   "Custom element reactions follow script execution"
+  ]
+ },
+ "dom/nodes/Node-childNodes-cache.html": {
+  "fail": [
+   "Node-childNodes-cache"
+  ]
+ },
+ "dom/nodes/Node-cloneNode-document-allow-declarative-shadow-roots.window.js": {
+  "fail": [
+   "cloneNode() and document's allow declarative shadow roots"
+  ]
+ },
+ "dom/nodes/Node-isConnected-shadow-dom.html": {
+  "fail": [
+   "Node.isConnected in a closed shadow tree"
+  ]
+ },
+ "dom/nodes/Node-normalize-2.html": {
+  "fail": [
+   "normalize should move range's end boundary point into t1"
+  ]
+ },
+ "dom/nodes/ParentNode-querySelector-All-xht.xht": {
+  "status": "CRASH"
+ },
+ "dom/nodes/ParentNode-querySelector-All.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/ParentNode-querySelector-host-pseudo-class.html": {
+  "fail": [
+   "ParentNode-querySelector-host-pseudo-class"
+  ]
+ },
+ "dom/nodes/ParentNode-querySelector-shadowroot-nth-child.html": {
+  "fail": [
+   "div:nth-child(2) should select #first when preceded by a style inside shadow root"
+  ]
+ },
+ "dom/nodes/ParentNode-querySelectorAll-scope-change.html": {
+  "fail": [
+   "ParentNode-querySelectorAll-scope-change"
+  ]
+ },
+ "dom/nodes/ProcessingInstruction-escapes-1.xhtml": {
+  "fail": [
+   "ProcessingInstruction-escapes-1"
+  ]
+ },
+ "dom/nodes/adoption.window.js": {
+  "fail": [
+   "appendChild() and DocumentFragment with host"
+  ]
+ },
+ "dom/nodes/attach-shadow-realm-after-adoption.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/attr-identity-preserved-across-gc.html": {
+  "fail": [
+   "Attr node obtained before adoption keeps its realm"
+  ]
+ },
+ "dom/nodes/attr-realm-preserved-across-adoption.html": {
+  "fail": [
+   "Attribute takes the realm of the element's node document when it is added"
+  ]
+ },
+ "dom/nodes/create-element-realm-after-adoption.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/getElementById-namespaced-id.html": {
+  "fail": [
+   "append a namespaced ID preserves ID lookup and form association"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-01.htm": {
+  "fail": [
+   "getElementsByClassName-01"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-02.htm": {
+  "fail": [
+   "getElementsByClassName-02"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-03.htm": {
+  "fail": [
+   "getElementsByClassName-03"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-04.htm": {
+  "fail": [
+   "getElementsByClassName-04"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-05.htm": {
+  "fail": [
+   "getElementsByClassName-05"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-06.htm": {
+  "fail": [
+   "getElementsByClassName-06"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-07.htm": {
+  "fail": [
+   "getElementsByClassName-07"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-08.htm": {
+  "fail": [
+   "getElementsByClassName-08"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-09.htm": {
+  "fail": [
+   "getElementsByClassName-09"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-13.htm": {
+  "fail": [
+   "getElementsByClassName-13"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-14.htm": {
+  "fail": [
+   "getElementsByClassName-14"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-15.htm": {
+  "fail": [
+   "getElementsByClassName-15"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-16.htm": {
+  "fail": [
+   "getElementsByClassName-16"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-17.htm": {
+  "fail": [
+   "getElementsByClassName-17"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-18.htm": {
+  "fail": [
+   "getElementsByClassName-18"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-20.htm": {
+  "fail": [
+   "get elements in document then add element to collection"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-21.htm": {
+  "fail": [
+   "delete element from collection"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-22.htm": {
+  "fail": [
+   "move item in collection order"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-25.htm": {
+  "fail": [
+   "verify spacing is handled correctly"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-29.htm": {
+  "fail": [
+   "get class from children of element"
+  ]
+ },
+ "dom/nodes/getElementsByClassName-31.htm": {
+  "status": "CRASH"
+ },
+ "dom/nodes/getElementsByClassName-whitespace-class-names.html": {
+  "fail": [
+   "Passing a LINE TABULATION to getElementsByClassName still finds the span"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-append-form-and-script-from-fragment.html": {
+  "fail": [
+   "When adding a script+form in a fragment and the form matches an associated element, the script that checks whether the button is associated to the form should run after inserting the form"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-append-meta-referrer-and-script-from-fragment.html": {
+  "fail": [
+   "<meta name=referrer> gets processed and applied in the post-insertion steps"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-and-button-from-div.html": {
+  "fail": [
+   "Script inserted before a form-associated button can observe the button's form, because by the time the script executes, the DOM insertion that associates the button with the form is already done"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-and-custom-from-fragment.html": {
+  "fail": [
+   "An earlier-inserted script can upgrade a later-inserted custom element, whose upgrading is synchronously observable to the script, since DOM insertion has been completed by the time it runs"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-and-default-style-meta-from-fragment.html": {
+  "fail": [
+   "Inserting <meta> that uses alternate stylesheets, applies the style during DOM post-insertion steps"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-and-div-from-fragment.html": {
+  "fail": [
+   "Earlier-inserted scripts can observe the parentNode of later-inserted nodes, because script runs after DOM insertion completes"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-and-iframe.html": {
+  "fail": [
+   "Script inserted after an iframe in the same appendChild() call can observe the iframe's non-null contentWindow"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-and-source-from-fragment.html": {
+  "fail": [
+   "Empty <source> immediately sets media.networkState during DOM insertion, so that an earlier-running script can observe networkState"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-and-style.html": {
+  "fail": [
+   "An earlier-inserted <script> synchronously observes a later-inserted <style> (via a div) being applied"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-in-script.html": {
+  "fail": [
+   "An outer script whose preparation/execution gets triggered by the insertion of a 'nested'/'inner' script, executes *before* the inner script executes"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-script-with-mutation-observer-takeRecords.html": {
+  "fail": [
+   "An inserted script should be able to observe its own mutation record with takeRecords"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-text-and-script-in-style.html": {
+  "fail": [
+   "All style rules appended to a <style> element are inserted and script-observable to scripts inserted in the `<style>` element, by the time scripts execute after DOM insertions."
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-text-in-script.html": {
+  "fail": [
+   "Node-appendChild-text-in-script"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts-from-fragment.html": {
+  "fail": [
+   "Node-appendChild-three-scripts-from-fragment"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/Node-appendChild-three-scripts.html": {
+  "fail": [
+   "Node-appendChild-three-scripts"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/blur-event.window.js": {
+  "fail": [
+   "<input> element does not fire blur event upon DOM removal"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/change-event.window.js": {
+  "fail": [
+   "<input type=\"date\"> element does not fire change event upon DOM removal",
+   "<input> element does not fire change event upon DOM removal",
+   "<textarea> element does not fire change event upon DOM removal"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/frame-post-connection-steps.html": {
+  "fail": [
+   "A script before frame and iframe elements observes post-connection order"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/insertion-removing-steps-iframe.window.js": {
+  "fail": [
+   "Insertion steps: load event fires synchronously *after* iframe DOM insertion, as part of the iframe element's insertion steps",
+   "Removing steps (innerHTML): script does not run synchronously during iframe destruction",
+   "Removing steps (remove): script does not run synchronously during iframe destruction",
+   "Removing steps (replaceChildren): script does not run synchronously during iframe destruction"
+  ]
+ },
+ "dom/nodes/insertion-removing-steps/insertion-removing-steps-script.window.js": {
+  "fail": [
+   "Script execution happens after all batched DOM insertions complete through post-connection steps"
+  ]
+ },
+ "dom/nodes/live-collections-batched-mutations.window.js": {
+  "fail": [
+   "children on Element instances remains live across batched mutations and supported access methods"
+  ]
+ },
+ "dom/nodes/moveBefore/Node-moveBefore.html": {
+  "fail": [
+   "If node is a host-including inclusive ancestor of parent, then throw a HierarchyRequestError DOMException."
+  ]
+ },
+ "dom/nodes/moveBefore/active-style-update.html": {
+  "status": "ERROR",
+  "fail": [
+   "Releasing the pointer after moving the pressed element clears :active everywhere"
+  ]
+ },
+ "dom/nodes/moveBefore/child-style-preserve.html": {
+  "fail": [
+   "child-style-preserve"
+  ]
+ },
+ "dom/nodes/moveBefore/continue-css-animation-left.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/continue-css-animation-transform.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/continue-css-transition-left-pseudo.html": {
+  "fail": [
+   "continue-css-transition-left-pseudo"
+  ]
+ },
+ "dom/nodes/moveBefore/continue-css-transition-left.html": {
+  "fail": [
+   "continue-css-transition-left"
+  ]
+ },
+ "dom/nodes/moveBefore/continue-css-transition-transform-pseudo.html": {
+  "fail": [
+   "continue-css-transition-transform-pseudo"
+  ]
+ },
+ "dom/nodes/moveBefore/continue-css-transition-transform.html": {
+  "fail": [
+   "continue-css-transition-transform"
+  ]
+ },
+ "dom/nodes/moveBefore/css-animation-commit-styles.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/css-transition-cross-document.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/css-transition-cross-shadow.html": {
+  "fail": [
+   "Moving an element with a transition across shadow boundaries preserves the transition"
+  ]
+ },
+ "dom/nodes/moveBefore/css-transition-to-disconnected-document.html": {
+  "fail": [
+   "Moving an element with a transition to a disconnected document should reset the transitionm state"
+  ]
+ },
+ "dom/nodes/moveBefore/css-transition-trigger.html": {
+  "fail": [
+   "css-transition-trigger"
+  ]
+ },
+ "dom/nodes/moveBefore/custom-element-move-reactions.html": {
+  "fail": [
+   "Reactions to atomic move are called in order of element, not in order of operation",
+   "When connectedCallback is not defined, no crash",
+   "When connectedMoveCallback is defined, it is called instead of disconnectedCallback/connectedCallback",
+   "When disconnectedCallback is not defined, no crash",
+   "connectedMove runs when custom element is nested within a shadow root",
+   "the disconnected/connected callbacks should be called when no other callback is defined",
+   "the element should stay connected during the callbacks"
+  ]
+ },
+ "dom/nodes/moveBefore/dialog-moveBefore-shadow-root.html": {
+  "status": "ERROR",
+  "fail": [
+   "moveBefore of an open non-modal dialog into a ShadowRoot updates :focus-within"
+  ]
+ },
+ "dom/nodes/moveBefore/fieldset-child-blur-event.html": {
+  "fail": [
+   "The 'blur' event is not fired on children of HTMLFieldSetElement during moveBefore()"
+  ]
+ },
+ "dom/nodes/moveBefore/fieldset-child-date-input-blur-event.html": {
+  "fail": [
+   "Neither 'blur' nor 'focusout' is fired on a focused <input type=date> child of HTMLFieldSetElement during moveBefore()"
+  ]
+ },
+ "dom/nodes/moveBefore/fire-focusin-focusout.html": {
+  "fail": [
+   "Don't fire focusin/out when reparenting focused element directly"
+  ]
+ },
+ "dom/nodes/moveBefore/focus-preserve.html": {
+  "fail": [
+   "Focus is fixed up after moveBefore() moves an ancestor of the focused element into a hidden parent",
+   "Focus is fixed up after moveBefore() moves the focused element into a hidden parent",
+   "Focus is fixed up after moveBefore() moves the focused element into an inert subtree",
+   "moveBefore() preserves focus and a backward selection in a text input",
+   "moveBefore() preserves focus when the focused element remains focusable"
+  ]
+ },
+ "dom/nodes/moveBefore/focus-within.html": {
+  "fail": [
+   "focus-within should be updated when reparenting focused element directly"
+  ]
+ },
+ "dom/nodes/moveBefore/form-associated-custom-element-reset.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/moveBefore/form-owner-after-move.html": {
+  "fail": [
+   "Moving an input into a form associates it with the form"
+  ]
+ },
+ "dom/nodes/moveBefore/fullscreen-preserve.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/moveBefore/hover-style-update.html": {
+  "fail": [
+   "Element loses hover when moved to different position",
+   "Hover works immediately after moved"
+  ]
+ },
+ "dom/nodes/moveBefore/iframe-document-preserve.window.js": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/listed-form-element-reset.html": {
+  "fail": [
+   "Listed form element form owner is reset when a new form is moved closer before the listed element"
+  ]
+ },
+ "dom/nodes/moveBefore/live-range-updates.html": {
+  "fail": [
+   "moveBefore still results in range startContainer snapping up to parent when startContainer is moved"
+  ]
+ },
+ "dom/nodes/moveBefore/modal-dialog.html": {
+  "fail": [
+   "when reparenting a modal dialog, the dialog should stay modal"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-child-list-selector-invalidation.html": {
+  "fail": [
+   ":has(> .marked) on the old and new parents"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-custom-element-registry.html": {
+  "fail": [
+   "An element with the global registry keeps it when moved into a shadow root with a scoped registry"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-dir-auto-shadow-host.html": {
+  "fail": [
+   "moveBefore() inside a dir=auto shadow host keeps slot assignment consistent"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-dir.html": {
+  "fail": [
+   "moveBefore() correctly updates the computed dir for moved nodes"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-disconnected-id-map.html": {
+  "fail": [
+   "moveBefore() of an element with an id in a disconnected tree leaves the document's id map alone"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-display-contents-detach.html": {
+  "fail": [
+   "moveBefore() of display:contents element updates layout to match new parent"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-display-lock-preserve.html": {
+  "fail": [
+   "moveBefore() of content-visibility elements preserves display lock state cleanly"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-first-letter-detach.html": {
+  "fail": [
+   "moveBefore() of element with ::first-letter into display:none updates cleanly"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-from-light-to-shadow.html": {
+  "fail": [
+   "moveBefore-from-light-to-shadow"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-id-map.html": {
+  "fail": [
+   "moveBefore() correctly updates id map when moving into shadow root"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-image-map.html": {
+  "fail": [
+   "An area whose image was moved into a shadow root is no longer focusable",
+   "An image moved into a shadow root uses a map in the shadow root",
+   "An image stops using a map that is moved into a shadow root"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-img-fallback-shadow-detach.html": {
+  "fail": [
+   "moveBefore() of <img> triggering fallback shadow root detaches light-DOM children"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-into-disconnecting-subtree-iframe.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/moveBefore-into-display-none.html": {
+  "fail": [
+   "moveBefore-into-display-none"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-lang.html": {
+  "fail": [
+   "moveBefore() correctly updates the computed lang for moved nodes"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-legend-into-content-visibility-hidden.html": {
+  "fail": [
+   "moveBefore() of <legend> into content-visibility: hidden keeps old <fieldset> style updates working"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-name-map.html": {
+  "fail": [
+   "moveBefore() correctly updates name map when moving into shadow root"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-nodeiterator.html": {
+  "fail": [
+   "moveBefore() runs NodeIterator pre-remove steps"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-old-parent-removed-recalc.html": {
+  "fail": [
+   "Removing old parent immediately after moveBefore() preserves style recalc invariants"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-optgroup.html": {
+  "fail": [
+   "Moving an optgroup between selects moves its options with it"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-option-recalc-style.html": {
+  "fail": [
+   "moveBefore-option-recalc-style"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-parent-slot-changed-detach.html": {
+  "fail": [
+   "ParentSlotChanged() eagerly detaches display:contents children"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-radio-groups.html": {
+  "fail": [
+   "A radio moved into a shadow root leaves the document's radio button group"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-scroll-marker.html": {
+  "fail": [
+   "moveBefore() on element with ::scroll-marker inside contain:strict updates scroller cleanly"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-scroll-offset-preserve.html": {
+  "fail": [
+   "moveBefore() preserves scroll offset of moved scroller"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-selector-matching.html": {
+  "fail": [
+   "moveBefore() should invalidate target when descendant selector changes"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-shadow-boundary-id-change.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/moveBefore/moveBefore-shadow-host-id-map.html": {
+  "fail": [
+   "moveBefore() of a shadow host leaves the id map of its shadow tree alone"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-shadow-inside.html": {
+  "fail": [
+   "moveBefore-shadow-inside"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-shadow-root.html": {
+  "fail": [
+   "moveBefore() is allowed in ShadowRoots (i.e., connected DocumentFragments)"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-size-query.html": {
+  "fail": [
+   "moveBefore() between different size containers invalidates target"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-source-in-picture.html": {
+  "fail": [
+   "moveBefore() of <source> and <img> with <picture> defers source selection until post-move"
+  ]
+ },
+ "dom/nodes/moveBefore/moveBefore-style-roots.html": {
+  "fail": [
+   "moveBefore() of StyleInvalidationRoot clears old parent invalidation bits"
+  ]
+ },
+ "dom/nodes/moveBefore/mutation-observer-moved-subtree.window.js": {
+  "fail": [
+   "A subtree moved out of an observed subtree by moveBefore() is observed until mutation observers are notified"
+  ]
+ },
+ "dom/nodes/moveBefore/mutation-observer.html": {
+  "fail": [
+   "[Connected move] MutationObserver removal + insertion is tracked by moveBefore()",
+   "[Disconnected move] MutationObserver removal + insertion is tracked by moveBefore()"
+  ]
+ },
+ "dom/nodes/moveBefore/nonce.html": {
+  "fail": [
+   "Element nonce content attribute is not cleared after move"
+  ]
+ },
+ "dom/nodes/moveBefore/object-crash-regression.html": {
+  "fail": [
+   "Moving an object element does not crash"
+  ]
+ },
+ "dom/nodes/moveBefore/pointer-events.html": {
+  "fail": [
+   "pointer-events"
+  ]
+ },
+ "dom/nodes/moveBefore/popover-preserve.html": {
+  "fail": [
+   "when reparenting an open popover, it shouldn't be closed automatically"
+  ]
+ },
+ "dom/nodes/moveBefore/preserve-render-blocking-script.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/moveBefore/preserve-render-blocking-style.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/moveBefore/relevant-mutations.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/role-updates-after-move.html": {
+  "fail": [
+   "header elements role should become sectionheader when moved into a section"
+  ]
+ },
+ "dom/nodes/moveBefore/script-move-before.html": {
+  "fail": [
+   "Synchronous script execution in HTMLScriptElement during moveBefore should be blocked"
+  ]
+ },
+ "dom/nodes/moveBefore/select-option-optgroup.html": {
+  "fail": [
+   "Option selectedness is updated on option and optgroup DOM moves"
+  ]
+ },
+ "dom/nodes/moveBefore/selection-preserve.html": {
+  "fail": [
+   "moveBefore anchor node moved up to expand selection and absorb nodes",
+   "moveBefore focus node moved up to shrink selection and exclude nodes; focus node gets reset",
+   "moveBefore move intersecting nodes out of a selection",
+   "moveBefore resets selection that enters a subtree, when the whole selection is moved",
+   "moveBefore selection is not preserved, especially when underlying range gets inverted",
+   "moveBefore should not reset selection with preceding text"
+  ]
+ },
+ "dom/nodes/moveBefore/slotchange-events.html": {
+  "status": "ERROR"
+ },
+ "dom/nodes/moveBefore/style-applies.html": {
+  "fail": [
+   "Moving a style inside the document should not affect whether it's applied"
+  ]
+ },
+ "dom/nodes/moveBefore/stylesheet-cascade-order.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/stylesheet-no-refetch.html": {
+  "status": "CRASH"
+ },
+ "dom/nodes/moveBefore/throws-exception.html": {
+  "fail": [
+   "moveBefore() on a cross-document target node"
+  ]
+ },
+ "dom/nodes/node-creation-realm.html": {
+  "fail": [
+   "Document.createTextNode() creates a node in the target document's realm"
+  ]
+ },
+ "dom/nodes/node-realm-adoption-after-frame-removal.html": {
+  "fail": [
+   "Never-wrapped node keeps its creation realm: subtree detached, iframe removed, then adopted"
+  ]
+ },
+ "dom/nodes/node-realm-mixed-across-adoption.html": {
+  "fail": [
+   "Element parsed into an adopted container takes the node-document realm, not the container's creation realm"
+  ]
+ },
+ "dom/nodes/node-realm-preserved-across-adoption.html": {
+  "fail": [
+   "Built-in element keeps its creation realm after adoption"
+  ]
+ },
+ "dom/nodes/node-realm-preserved-across-frameless-adoption.html": {
+  "fail": [
+   "Built-in element from a frameless document keeps its creation realm after adoption"
+  ]
+ },
+ "dom/nodes/post-connection-steps-shadow-tree.html": {
+  "fail": [
+   "Script post-connection steps run in a newly-connected shadow tree"
+  ]
+ },
+ "dom/nodes/processing-instruction-attributes-clone-and-range.html": {
+  "fail": [
+   "cloneNode() preserves processing instruction attributes (source: html-dom)"
+  ]
+ },
+ "dom/nodes/processing-instruction-attributes-greater-than.html": {
+  "fail": [
+   "\"name=\\\"p\\\" ><lol\" yields no attributes (source: html-dom)"
+  ]
+ },
+ "dom/nodes/processing-instruction-attributes.html": {
+  "fail": [
+   "Processing instruction in main parser"
+  ]
+ },
+ "dom/nodes/processing-instruction-toggleAttribute.html": {
+  "fail": [
+   "toggleAttribute(name) adds absent attribute (html)"
+  ]
+ },
+ "dom/nodes/query-target-in-load-event.html": {
+  "status": "TIMEOUT"
+ },
+ "dom/nodes/querySelector-empty-id.html": {
+  "fail": [
+   "querySelector attribute matching empty id"
+  ]
+ },
+ "dom/nodes/querySelector-id-nth-child.html": {
+  "fail": [
+   "querySelector matching #id + constant nth-child()"
+  ]
+ },
+ "dom/nodes/remove-and-adopt-thcrash.html": {
+  "fail": [
+   "Check that removing a node and then adopting its parent into a different window/document doesn't crash."
+  ]
+ },
+ "dom/nodes/remove-next-sibling-during-replace-with.html": {
+  "fail": [
+   "remove-next-sibling-during-replace-with"
+  ]
+ },
+ "dom/nodes/remove-unscopable.html": {
+  "fail": [
+   "before() should be unscopable"
+  ]
+ },
+ "dom/nodes/rootNode.html": {
+  "fail": [
+   "getRootNode() must return context object's shadow-including root if options's composed is true, and context object's root otherwise"
+  ]
+ },
+ "dom/ranges/Range-adopt-test.html": {
+  "fail": [
+   "Range in document: Removing the only element in the range must collapse the range"
+  ]
+ },
+ "dom/ranges/Range-attribute-nodes.html": {
+  "fail": [
+   "setStart() to an Attr node at offset 0 is allowed"
+  ]
+ },
+ "dom/ranges/Range-attributes.html": {
+  "fail": [
+   "Range-attributes"
+  ]
+ },
+ "dom/ranges/Range-cloneContents-around-shadow.html": {
+  "fail": [
+   "Range.cloneContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>UnassignedText</span>}</div>\""
+  ]
+ },
+ "dom/ranges/Range-cloneContents-in-ShadowRoot.html": {
+  "fail": [
+   "Range.cloneContents() when \"<div><shadow-root>{}</shadow-root></div>\""
+  ]
+ },
+ "dom/ranges/Range-cloneContents.html": {
+  "fail": [
+   "Range.detach()"
+  ]
+ },
+ "dom/ranges/Range-cloneRange.html": {
+  "fail": [
+   "Range 0 [paras[0].firstChild, 0, paras[0].firstChild, 0]"
+  ]
+ },
+ "dom/ranges/Range-collapse.html": {
+  "fail": [
+   "Range 0 [paras[0].firstChild, 0, paras[0].firstChild, 0], toStart true"
+  ]
+ },
+ "dom/ranges/Range-commonAncestorContainer-2.html": {
+  "fail": [
+   "Detached Range"
+  ]
+ },
+ "dom/ranges/Range-commonAncestorContainer.html": {
+  "fail": [
+   "0: range [detached]"
+  ]
+ },
+ "dom/ranges/Range-compareBoundaryPoints.html": {
+  "status": "ERROR"
+ },
+ "dom/ranges/Range-comparePoint-2.html": {
+  "fail": [
+   "Range-comparePoint-2"
+  ]
+ },
+ "dom/ranges/Range-comparePoint.html": {
+  "fail": [
+   "Point 0 [paras[0].firstChild, -1], range 0 [paras[0].firstChild, 0, paras[0].firstChild, 0]"
+  ]
+ },
+ "dom/ranges/Range-constructor.html": {
+  "fail": [
+   "Range-constructor"
+  ]
+ },
+ "dom/ranges/Range-deleteContents-around-shadow.html": {
+  "fail": [
+   "Range.deleteContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>UnassignedText</span>}</div>\""
+  ]
+ },
+ "dom/ranges/Range-deleteContents-in-ShadowRoot.html": {
+  "fail": [
+   "Range.deleteContents() when \"<div><shadow-root>{}</shadow-root></div>\""
+  ]
+ },
+ "dom/ranges/Range-deleteContents.html": {
+  "fail": [
+   "Detached Range"
+  ]
+ },
+ "dom/ranges/Range-detach.html": {
+  "fail": [
+   "Range-detach"
+  ]
+ },
+ "dom/ranges/Range-extractContents-around-shadow.html": {
+  "fail": [
+   "Range.extractContents() when \"<p>abc[def</p><div><shadow-root><span>InnerText</span></shadow-root><span>UnassignedText</span>}</div>\""
+  ]
+ },
+ "dom/ranges/Range-extractContents-dynamic-end.html": {
+  "fail": [
+   "Range.extractContents should not extract out-of-bounds nodes if end container is removed during iframe unload"
+  ]
+ },
+ "dom/ranges/Range-extractContents-in-ShadowRoot.html": {
+  "fail": [
+   "Range.extractContents() when \"<div><shadow-root>{}</shadow-root></div>\""
+  ]
+ },
+ "dom/ranges/Range-extractContents.html": {
+  "fail": [
+   "Detached Range"
+  ]
+ },
+ "dom/ranges/Range-in-shadow-after-the-shadow-removed.html": {
+  "status": "ERROR"
+ },
+ "dom/ranges/Range-insertNode.html": {
+  "status": "CRASH"
+ },
+ "dom/ranges/Range-intersectsNode-2.html": {
+  "fail": [
+   "Range.intersectsNode() simple cases"
+  ]
+ },
+ "dom/ranges/Range-intersectsNode-binding.html": {
+  "fail": [
+   "Calling intersectsNode without an argument or with an invalid argument should throw a TypeError."
+  ]
+ },
+ "dom/ranges/Range-intersectsNode-shadow.html": {
+  "fail": [
+   "Range.intersectsNode() doesn't return true for shadow children in other trees"
+  ]
+ },
+ "dom/ranges/Range-intersectsNode.html": {
+  "fail": [
+   "Node 0 paras[0], range 0 [paras[0].firstChild, 0, paras[0].firstChild, 0]"
+  ]
+ },
+ "dom/ranges/Range-isPointInRange.html": {
+  "fail": [
+   "Set up for range 0 [paras[0].firstChild, 0, paras[0].firstChild, 0]",
+   "Set up for range 1 [paras[0].firstChild, 0, paras[0].firstChild, 1]",
+   "Set up for range 10 [foreignPara1.firstChild, 0, foreignPara1.firstChild, 0]",
+   "Set up for range 11 [foreignPara1.firstChild, 2, foreignPara1.firstChild, 8]",
+   "Set up for range 12 [document.documentElement, 0, document.documentElement, 1]",
+   "Set up for range 13 [document.documentElement, 0, document.documentElement, 2]",
+   "Set up for range 14 [document.documentElement, 1, document.documentElement, 2]",
+   "Set up for range 15 [document.head, 1, document.head, 1]",
+   "Set up for range 16 [document.body, 4, document.body, 5]",
+   "Set up for range 17 [foreignDoc.documentElement, 0, foreignDoc.documentElement, 1]",
+   "Set up for range 18 [paras[0], 0, paras[0], 1]",
+   "Set up for range 19 [detachedPara1, 0, detachedPara1, 1]",
+   "Set up for range 2 [paras[0].firstChild, 2, paras[0].firstChild, 8]",
+   "Set up for range 20 [paras[0].firstChild, 0, paras[1].firstChild, 0]",
+   "Set up for range 21 [paras[0].firstChild, 0, paras[1].firstChild, 8]",
+   "Set up for range 22 [paras[0].firstChild, 3, paras[3], 1]",
+   "Set up for range 23 [paras[0], 0, paras[0].firstChild, 7]",
+   "Set up for range 24 [testDiv, 2, paras[4], 1]",
+   "Set up for range 25 [document, 0, document, 1]",
+   "Set up for range 26 [document, 0, document, 2]",
+   "Set up for range 27 [comment, 2, comment, 3]",
+   "Set up for range 28 [testDiv, 0, comment, 5]",
+   "Set up for range 29 [foreignDoc, 1, foreignComment, 2]",
+   "Set up for range 3 [paras[0].firstChild, 2, paras[0].firstChild, 9]",
+   "Set up for range 30 [foreignDoc.body, 0, foreignTextNode, 36]",
+   "Set up for range 31 [xmlDoc, 1, xmlComment, 0]",
+   "Set up for range 32 [detachedTextNode, 0, detachedTextNode, 8]",
+   "Set up for range 33 [detachedForeignTextNode, 0, detachedForeignTextNode, 8]",
+   "Set up for range 34 [detachedXmlTextNode, 0, detachedXmlTextNode, 8]",
+   "Set up for range 35 [detachedComment, 3, detachedComment, 4]",
+   "Set up for range 36 [detachedForeignComment, 0, detachedForeignComment, 1]",
+   "Set up for range 37 [detachedXmlComment, 2, detachedXmlComment, 6]",
+   "Set up for range 38 [docfrag, 0, docfrag, 0]",
+   "Set up for range 39 [processingInstruction, 0, processingInstruction, 4]",
+   "Set up for range 4 [paras[1].firstChild, 0, paras[1].firstChild, 0]",
+   "Set up for range 40 [paras[1].firstChild, 0, paras[1].firstChild, 1]",
+   "Set up for range 41 [paras[1].firstChild, 2, paras[1].firstChild, 8]",
+   "Set up for range 42 [detachedPara1.firstChild, 0, detachedPara1.firstChild, 1]",
+   "Set up for range 43 [foreignPara1.firstChild, 0, foreignPara1.firstChild, 1]",
+   "Set up for range 44 [foreignDoc.head, 1, foreignDoc.head, 1]",
+   "Set up for range 45 [foreignDoc.body, 0, foreignDoc.body, 0]",
+   "Set up for range 46 [paras[0], 0, paras[0], 0]",
+   "Set up for range 47 [detachedPara1, 0, detachedPara1, 0]",
+   "Set up for range 48 [testDiv, 1, paras[2].firstChild, 5]",
+   "Set up for range 49 [document.documentElement, 1, document.body, 0]",
+   "Set up for range 5 [paras[1].firstChild, 2, paras[1].firstChild, 9]",
+   "Set up for range 50 [foreignDoc.documentElement, 1, foreignDoc.body, 0]",
+   "Set up for range 51 [document, 1, document, 2]",
+   "Set up for range 52 [paras[2].firstChild, 4, comment, 2]",
+   "Set up for range 53 [paras[3], 1, comment, 8]",
+   "Set up for range 54 [foreignDoc, 0, foreignDoc, 0]",
+   "Set up for range 55 [xmlDoc, 0, xmlDoc, 0]",
+   "Set up for range 56 [detachedForeignTextNode, 7, detachedForeignTextNode, 7]",
+   "Set up for range 57 [detachedXmlTextNode, 7, detachedXmlTextNode, 7]",
+   "Set up for range 58 [detachedComment, 5, detachedComment, 5]",
+   "Set up for range 59 [detachedForeignComment, 4, detachedForeignComment, 4]",
+   "Set up for range 6 [paras[5].firstChild, 2, paras[5].lastChild, 4]",
+   "Set up for range 60 [foreignDocfrag, 0, foreignDocfrag, 0]",
+   "Set up for range 61 [xmlDocfrag, 0, xmlDocfrag, 0]",
+   "Set up for range 7 [paras[5].firstChild, 1, paras[5].firstChild, 3]",
+   "Set up for range 8 [detachedPara1.firstChild, 0, detachedPara1.firstChild, 0]",
+   "Set up for range 9 [detachedPara1.firstChild, 2, detachedPara1.firstChild, 8]",
+   "Setup"
+  ]
+ },
+ "dom/ranges/Range-mutations-appendChild.html": {
+  "fail": [
+   "testDiv.appendChild(testDiv.lastChild), with unselected range collapsed at (testDiv.lastChild, 0)"
+  ]
+ },
+ "dom/ranges/Range-mutations-appendData.html": {
+  "fail": [
+   "paras[0].firstChild.appendData(\"foo\"), with unselected range on paras[0].firstChild from 0 to 1"
+  ]
+ },
+ "dom/ranges/Range-mutations-dataChange.html": {
+  "fail": [
+   "paras[0].firstChild.data = \"\", with unselected range collapsed at (paras[0].firstChild, 0)"
+  ]
+ },
+ "dom/ranges/Range-mutations-deleteData.html": {
+  "fail": [
+   "paras[0].firstChild.deleteData(376, 2), with unselected range on paras[0].firstChild from 0 to 1"
+  ]
+ },
+ "dom/ranges/Range-mutations-insertBefore.html": {
+  "fail": [
+   "testDiv.insertBefore(paras[0], paras[1]), with unselected range collapsed at (paras[0], 0)"
+  ]
+ },
+ "dom/ranges/Range-mutations-insertData.html": {
+  "fail": [
+   "paras[0].firstChild.insertData(376, \"foo\"), with unselected range on paras[0].firstChild from 0 to 1"
+  ]
+ },
+ "dom/ranges/Range-mutations-normalize.html": {
+  "fail": [
+   "Live range updates properly when its boundaries span multiple merged text nodes"
+  ]
+ },
+ "dom/ranges/Range-mutations-removeChild.html": {
+  "fail": [
+   "paras[0].parentNode.removeChild(paras[0]), with unselected range collapsed at (paras[0], 0)"
+  ]
+ },
+ "dom/ranges/Range-mutations-replaceChild.html": {
+  "fail": [
+   "testDiv.replaceChild(paras[0], paras[0]), with unselected range collapsed at (paras[0], 0)"
+  ]
+ },
+ "dom/ranges/Range-mutations-replaceData.html": {
+  "fail": [
+   "paras[0].firstChild.replaceData(376, 0, \"foo\"), with unselected range on paras[0].firstChild from 0 to 1"
+  ]
+ },
+ "dom/ranges/Range-mutations-splitText.html": {
+  "fail": [
+   "paras[0].firstChild.splitText(376), with unselected range on paras[0].firstChild from 0 to 1"
+  ]
+ },
+ "dom/ranges/Range-selectNode.html": {
+  "status": "ERROR"
+ },
+ "dom/ranges/Range-set.html": {
+  "fail": [
+   "Set up range 0 [paras[0].firstChild, 0, paras[0].firstChild, 0]"
+  ]
+ },
+ "dom/ranges/Range-stringifier.html": {
+  "fail": [
+   "Range-stringifier"
+  ]
+ },
+ "dom/ranges/Range-surroundContents.html": {
+  "status": "CRASH"
+ },
+ "dom/ranges/StaticRange-constructor.html": {
+  "fail": [
+   "Construct static range with Element container"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-auto-disconnect.html": {
+  "fail": [
+   "OpaqueRange disconnected on element removal (textarea)"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-basic.html": {
+  "fail": [
+   "Tests createValueRange returns OpaqueRange that extends AbstractRange."
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-disconnect.html": {
+  "fail": [
+   "disconnect() resets range state and geometry."
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-display-none.html": {
+  "fail": [
+   "createValueRange works on display:none element (input)"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-geometry-basic.html": {
+  "fail": [
+   "Collapsed caret geometry (input)"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-geometry-complexity-and-visibility.html": {
+  "fail": [
+   "Bidirectional mixed text full selection geometry (input)"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-geometry-multiline.html": {
+  "fail": [
+   "OpaqueRange on first line of multiline textarea"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-geometry-mutations.html": {
+  "fail": [
+   "Input live insertion/deletion adjustments"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-highlight.html": {
+  "fail": [
+   "OpaqueRange can be added to and deleted from a Highlight (input)"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-highlightsFromPoint.html": {
+  "fail": [
+   "highlightsFromPoint returns OpaqueRange highlight (input)"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-interactive-basic.html": {
+  "fail": [
+   "Deletion: backspace at control start is no-op (input).",
+   "Deletion: backspace at control start is no-op (textarea).",
+   "Deletion: backspace before range shifts both left (input).",
+   "Deletion: backspace before range shifts both left (textarea).",
+   "Deletion: forward delete at end boundary no effect on range (input).",
+   "Deletion: forward delete at end boundary no effect on range (textarea).",
+   "Deletion: forward delete inside range contracts end by 1 (input).",
+   "Deletion: forward delete inside range contracts end by 1 (textarea).",
+   "Equal-length replacement: single char inside range (input).",
+   "Equal-length replacement: single char inside range (textarea).",
+   "Insertion: at end boundary leaves offsets unchanged (multi-char) (input).",
+   "Insertion: at end boundary leaves offsets unchanged (multi-char) (textarea).",
+   "Insertion: at start boundary keeps start; end extends (multi-char) (input).",
+   "Insertion: at start boundary keeps start; end extends (multi-char) (textarea).",
+   "Insertion: inside range extends end by length (input).",
+   "Insertion: inside range extends end by length (textarea)."
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-interactive-overlap-and-selection.html": {
+  "fail": [
+   "Boundary forward delete shifts range left (input).",
+   "Boundary forward delete shifts range left (textarea).",
+   "Overlap: partial overlap at end (delete selection) (input).",
+   "Overlap: partial overlap at end (delete selection) (textarea).",
+   "Overlap: partial overlap at start (delete selection) (input).",
+   "Overlap: partial overlap at start (delete selection) (textarea).",
+   "Selection deletion: delete selection exactly equal to range (collapse) (input).",
+   "Selection deletion: delete selection exactly equal to range (collapse) (textarea).",
+   "Selection deletion: delete subset inside range (contract end) (input).",
+   "Selection deletion: delete subset inside range (contract end) (textarea)."
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-offset.html": {
+  "fail": [
+   "createValueRange with single character in textarea."
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-programmatic-updates.html": {
+  "fail": [
+   "Full replace collapses to start (shorter & longer) (input)"
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-range-updates.html": {
+  "fail": [
+   "createValueRange creates independent ranges on same element."
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-supported-elements.html": {
+  "fail": [
+   "createValueRange should work on textarea."
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-unsupported-elements.html": {
+  "status": "ERROR"
+ },
+ "dom/ranges/tentative/OpaqueRange-update-event-order.html": {
+  "fail": [
+   "Canceled beforeinput leaves OpaqueRange unchanged (input).",
+   "Canceled beforeinput leaves OpaqueRange unchanged (textarea).",
+   "Event order: OpaqueRange updates between beforeinput and input (input).",
+   "Event order: OpaqueRange updates between beforeinput and input (textarea)."
+  ]
+ },
+ "dom/ranges/tentative/OpaqueRange-validation.html": {
+  "fail": [
+   "createValueRange throws IndexSizeError for out-of-bounds offsets."
+  ]
+ },
+ "dom/traversal/NodeFilter-constants.html": {
+  "status": "ERROR"
+ },
+ "dom/traversal/NodeIterator-removal-during-filtering.html": {
+  "fail": [
+   "Removing the accepted node during its own filtering retargets the reference and returns the filtered node"
+  ]
+ },
+ "dom/traversal/NodeIterator-removal.html": {
+  "fail": [
+   "Test removing node paras[0]"
+  ]
+ },
+ "dom/traversal/NodeIterator.html": {
+  "fail": [
+   "detach() should be a no-op"
+  ]
+ },
+ "dom/traversal/TreeWalker-acceptNode-filter-cross-realm-null-browsing-context.html": {
+  "status": "CRASH"
+ },
+ "dom/traversal/TreeWalker-acceptNode-filter-cross-realm.html": {
+  "fail": [
+   "NodeFilter is cross-realm callable revoked Proxy",
+   "NodeFilter is cross-realm non-callable revoked Proxy",
+   "NodeFilter is cross-realm plain object with non-callable 'acceptNode' property",
+   "NodeFilter is cross-realm plain object with revoked Proxy as 'acceptNode' property",
+   "NodeFilter is cross-realm plain object without 'acceptNode' property"
+  ]
+ },
+ "dom/traversal/TreeWalker-acceptNode-filter.html": {
+  "fail": [
+   "Testing with raw function filter"
+  ]
+ },
+ "dom/traversal/TreeWalker-basic.html": {
+  "fail": [
+   "Construct a TreeWalker by document.createTreeWalker(root)."
+  ]
+ },
+ "dom/traversal/TreeWalker-currentNode.html": {
+  "fail": [
+   "Test that TreeWalker.parent() doesn't set the currentNode to a node not under the root."
+  ]
+ },
+ "dom/traversal/TreeWalker-nextNode-detached-currentNode.window.js": {
+  "fail": [
+   "nextNode() returns null when currentNode is a detached element with no descendants and whatToShow does not match it"
+  ]
+ },
+ "dom/traversal/TreeWalker-previousNodeLastChildReject.html": {
+  "fail": [
+   "Test that previousNode properly respects the filter."
+  ]
+ },
+ "dom/traversal/TreeWalker-previousSiblingLastChildSkip.html": {
+  "fail": [
+   "Test that previousSibling properly respects the filter."
+  ]
+ },
+ "dom/traversal/TreeWalker-realm.html": {
+  "fail": [
+   "Node returned by TreeWalker from different realm"
+  ]
+ },
+ "dom/traversal/TreeWalker-traversal-reject.html": {
+  "fail": [
+   "Testing nextNode"
+  ]
+ },
+ "dom/traversal/TreeWalker-traversal-skip-most.html": {
+  "fail": [
+   "Testing nextSibling"
+  ]
+ },
+ "dom/traversal/TreeWalker-traversal-skip.html": {
+  "fail": [
+   "Testing nextNode"
+  ]
+ },
+ "dom/traversal/TreeWalker-walking-outside-a-tree.html": {
+  "fail": [
+   "walking outside a tree"
+  ]
+ },
+ "dom/traversal/TreeWalker.html": {
+  "fail": [
+   "Recursive filters need to throw"
+  ]
+ },
+ "domparsing/DOMParser-parseFromString-encoding.html": {
+  "status": "ERROR"
+ },
+ "domparsing/DOMParser-parseFromString-stylesheets.html": {
+  "fail": [
+   "DOMParser-created document should have accessible styleSheets collection with one style element"
+  ]
+ },
+ "domparsing/DOMParser-parseFromString-url-base-about.window.js": {
+  "status": "CRASH"
+ },
+ "domparsing/DOMParser-parseFromString-url-base-pushstate.html": {
+  "status": "ERROR"
+ },
+ "domparsing/DOMParser-parseFromString-url-base.html": {
+  "fail": [
+   "text/html valid: created normally"
+  ]
+ },
+ "domparsing/DOMParser-parseFromString-url-moretests.html": {
+  "status": "CRASH"
+ },
+ "domparsing/DOMParser-parseFromString-url-pushstate.html": {
+  "status": "ERROR"
+ },
+ "domparsing/DOMParser-parseFromString-url.html": {
+  "fail": [
+   "text/html valid: created normally"
+  ]
+ },
+ "domparsing/DOMParser-parseFromString-xml.html": {
+  "fail": [
+   "Should parse correctly in type text/xml"
+  ]
+ },
+ "domparsing/all-stream-methods-with-trusted-types-no-policy.html": {
+  "status": "ERROR"
+ },
+ "domparsing/createContextualFragment-external-scripts-async.html": {
+  "fail": [
+   "External scripts from createContextualFragment() have async=true and execute as async once connected"
+  ]
+ },
+ "domparsing/createContextualFragment-xhtml.xhtml": {
+  "fail": [
+   "A <body> element must be stripped, preserving its children"
+  ]
+ },
+ "domparsing/createContextualFragment-xml-namespace-escaping.xhtml": {
+  "fail": [
+   "Prefixed namespace declaration attribute on the context element (double quote)"
+  ]
+ },
+ "domparsing/createContextualFragment.html": {
+  "fail": [
+   "Must not throw INVALID_STATE_ERR for a detached node."
+  ]
+ },
+ "domparsing/html-insertion-methods-html-element.html": {
+  "status": "CRASH"
+ },
+ "domparsing/html-unsafe-external-scripts-async.html": {
+  "fail": [
+   "ShadowRoot.appendHTMLUnsafe with { runScripts: true }: external scripts execute as async",
+   "ShadowRoot.prependHTMLUnsafe with { runScripts: true }: external scripts execute as async",
+   "ShadowRoot.setHTMLUnsafe with { runScripts: true }: external scripts execute as async",
+   "afterHTMLUnsafe with { runScripts: true } on connected element: external scripts execute as async",
+   "afterHTMLUnsafe with { runScripts: true } on disconnected element: external scripts have async=true and execute as async once connected",
+   "appendHTMLUnsafe with { runScripts: true } on connected element: external scripts execute as async",
+   "appendHTMLUnsafe with { runScripts: true } on disconnected element: external scripts have async=true and execute as async once connected",
+   "beforeHTMLUnsafe with { runScripts: true } on connected element: external scripts execute as async",
+   "beforeHTMLUnsafe with { runScripts: true } on disconnected element: external scripts have async=true and execute as async once connected",
+   "prependHTMLUnsafe with { runScripts: true } on connected element: external scripts execute as async",
+   "prependHTMLUnsafe with { runScripts: true } on disconnected element: external scripts have async=true and execute as async once connected",
+   "replaceWithHTMLUnsafe with { runScripts: true } on connected element: external scripts execute as async",
+   "replaceWithHTMLUnsafe with { runScripts: true } on disconnected element: external scripts have async=true and execute as async once connected",
+   "setHTMLUnsafe with { runScripts: true } on connected element: external scripts execute as async",
+   "setHTMLUnsafe with { runScripts: true } on disconnected element: external scripts have async=true and execute as async once connected"
+  ]
+ },
+ "domparsing/innerhtml-05.xhtml": {
+  "fail": [
+   "innerhtml-05"
+  ]
+ },
+ "domparsing/innerhtml-empty-document-element.html": {
+  "fail": [
+   "Setting innerHTML to empty string"
+  ]
+ },
+ "domparsing/positional-html-into-script-safe.html": {
+  "fail": [
+   "Element.setHTML() on connected HTML script element is a silent no-op"
+  ]
+ },
+ "domparsing/positional-methods-with-parser-options.html": {
+  "status": "ERROR"
+ },
+ "domparsing/positional-methods-with-trusted-types-no-createParserOptions.html": {
+  "status": "ERROR"
+ },
+ "domparsing/positional-methods-with-trusted-types.html": {
+  "status": "ERROR"
+ },
+ "domparsing/positional-methods.html": {
+  "fail": [
+   "Position check: Element.appendHTML (Element)"
+  ]
+ },
+ "domparsing/positional-template-child.html": {
+  "fail": [
+   "afterHTML on a direct child of a template element throws HierarchyRequestError"
+  ]
+ },
+ "domparsing/stream-append-html-unsafe.html": {
+  "fail": [
+   "Aborting streamAppendHTMLUnsafe()",
+   "Interleaved streamAppendHTMLUnsafe() writes",
+   "piping a response into streamAppendHTMLUnsafe()",
+   "streamAppendHTMLUnsafe into a ShadowRoot",
+   "streamAppendHTMLUnsafe into a template",
+   "streamAppendHTMLUnsafe should execute scripts when connected",
+   "streamAppendHTMLUnsafe should not execute scripts when disconnected",
+   "streamAppendHTMLUnsafe should not execute unclosed scripts on abort",
+   "streamAppendHTMLUnsafe() can stream into <style>",
+   "streamAppendHTMLUnsafe() does not buffer until close()",
+   "writing a Symbol to streamAppendHTMLUnsafe()",
+   "writing a string to streamAppendHTMLUnsafe()",
+   "writing null or undefined to streamAppendHTMLUnsafe()",
+   "writing numbers to streamAppendHTMLUnsafe()"
+  ]
+ },
+ "domparsing/stream-append-html.html": {
+  "fail": [
+   "Aborting streamAppendHTML()",
+   "Interleaved streamAppendHTML() writes",
+   "piping a response into streamAppendHTML()",
+   "streamAppendHTML on ShadowRoot",
+   "streamAppendHTML on ShadowRoot uses safe sanitizer",
+   "streamAppendHTML should not execute scripts when connected",
+   "streamAppendHTML should pass sanitizer options",
+   "streamAppendHTML uses safe sanitizer",
+   "streamAppendHTML with a chunk whose toString throws should reject",
+   "streamAppendHTML() can stream into <style>",
+   "streamAppendHTML() can stream into a non-empty <style>",
+   "streamAppendHTML() does not buffer until close()",
+   "streamAppendHTML() should append to existing content",
+   "writing a Symbol to streamAppendHTML()",
+   "writing a string to streamAppendHTML()",
+   "writing null or undefined to streamAppendHTML()",
+   "writing numbers to streamAppendHTML()"
+  ]
+ },
+ "domparsing/stream-fragment-context.html": {
+  "fail": [
+   "streamAfterHTML targeting child in <svg> context",
+   "streamAfterHTML targeting child in <tr> context",
+   "streamAfterHTML: streamed text merges into preceding Text node",
+   "streamAfterHTMLUnsafe targeting child in <svg> context",
+   "streamAfterHTMLUnsafe targeting child in <tr> context",
+   "streamAfterHTMLUnsafe: streamed text merges into preceding Text node",
+   "streamAppendHTML into an element in an XML document uses the HTML parser",
+   "streamAppendHTML on <math> parses MathML content with MathML namespace",
+   "streamAppendHTML on <option> parses text and character references",
+   "streamAppendHTML on <select> parses <option> and <optgroup>",
+   "streamAppendHTML on <svg> parses foreign content with correct SVG/HTML namespaces",
+   "streamAppendHTML on <table> creates <tbody> and rows",
+   "streamAppendHTML on <tbody> parses <tr> children directly",
+   "streamAppendHTML on <tr> parses <td> and <th> children directly",
+   "streamAppendHTML: chunk boundary is not treated as EOF for elements or attributes",
+   "streamAppendHTML: foster parenting across chunk boundaries",
+   "streamAppendHTML: streamed text merges into existing trailing Text node",
+   "streamAppendHTML: unclosed <style> is popped on close()",
+   "streamAppendHTML: unclosed <textarea> has expected defaultValue after close()",
+   "streamAppendHTMLUnsafe into an element in an XML document uses the HTML parser",
+   "streamAppendHTMLUnsafe on <math> parses MathML content with MathML namespace",
+   "streamAppendHTMLUnsafe on <option> parses text and character references",
+   "streamAppendHTMLUnsafe on <select> parses <option> and <optgroup>",
+   "streamAppendHTMLUnsafe on <svg> parses foreign content with correct SVG/HTML namespaces",
+   "streamAppendHTMLUnsafe on <table> creates <tbody> and rows",
+   "streamAppendHTMLUnsafe on <tbody> parses <tr> children directly",
+   "streamAppendHTMLUnsafe on <tr> parses <td> and <th> children directly",
+   "streamAppendHTMLUnsafe: chunk boundary is not treated as EOF for elements or attributes",
+   "streamAppendHTMLUnsafe: foster parenting across chunk boundaries",
+   "streamAppendHTMLUnsafe: streamed text merges into existing trailing Text node",
+   "streamAppendHTMLUnsafe: unclosed <style> is popped on close()",
+   "streamAppendHTMLUnsafe: unclosed <textarea> has expected defaultValue after close()",
+   "streamBeforeHTML targeting child in <svg> context",
+   "streamBeforeHTML targeting child in <tr> context",
+   "streamBeforeHTMLUnsafe targeting child in <svg> context",
+   "streamBeforeHTMLUnsafe targeting child in <tr> context",
+   "streamHTML into an element in an XML document uses the HTML parser",
+   "streamHTML on <math> parses MathML content with MathML namespace",
+   "streamHTML on <option> parses text and character references",
+   "streamHTML on <select> parses <option> and <optgroup>",
+   "streamHTML on <svg> parses foreign content with correct SVG/HTML namespaces",
+   "streamHTML on <table> creates <tbody> and rows",
+   "streamHTML on <tbody> parses <tr> children directly",
+   "streamHTML on <tr> parses <td> and <th> children directly",
+   "streamHTML: chunk boundary is not treated as EOF for elements or attributes",
+   "streamHTML: foster parenting across chunk boundaries",
+   "streamHTML: unclosed <style> is popped on close()",
+   "streamHTML: unclosed <textarea> has expected defaultValue after close()",
+   "streamHTMLUnsafe into an element in an XML document uses the HTML parser",
+   "streamHTMLUnsafe on <math> parses MathML content with MathML namespace",
+   "streamHTMLUnsafe on <option> parses text and character references",
+   "streamHTMLUnsafe on <select> parses <option> and <optgroup>",
+   "streamHTMLUnsafe on <svg> parses foreign content with correct SVG/HTML namespaces",
+   "streamHTMLUnsafe on <table> creates <tbody> and rows",
+   "streamHTMLUnsafe on <tbody> parses <tr> children directly",
+   "streamHTMLUnsafe on <tr> parses <td> and <th> children directly",
+   "streamHTMLUnsafe respects quirks mode vs no-quirks mode of context document",
+   "streamHTMLUnsafe: chunk boundary is not treated as EOF for elements or attributes",
+   "streamHTMLUnsafe: foster parenting across chunk boundaries",
+   "streamHTMLUnsafe: unclosed <style> is popped on close()",
+   "streamHTMLUnsafe: unclosed <textarea> has expected defaultValue after close()",
+   "streamPrependHTML into an element in an XML document uses the HTML parser",
+   "streamPrependHTML on <math> parses MathML content with MathML namespace",
+   "streamPrependHTML on <option> parses text and character references",
+   "streamPrependHTML on <select> parses <option> and <optgroup>",
+   "streamPrependHTML on <svg> parses foreign content with correct SVG/HTML namespaces",
+   "streamPrependHTML on <table> creates <tbody> and rows",
+   "streamPrependHTML on <tbody> parses <tr> children directly",
+   "streamPrependHTML on <tr> parses <td> and <th> children directly",
+   "streamPrependHTMLUnsafe into an element in an XML document uses the HTML parser",
+   "streamPrependHTMLUnsafe on <math> parses MathML content with MathML namespace",
+   "streamPrependHTMLUnsafe on <option> parses text and character references",
+   "streamPrependHTMLUnsafe on <select> parses <option> and <optgroup>",
+   "streamPrependHTMLUnsafe on <svg> parses foreign content with correct SVG/HTML namespaces",
+   "streamPrependHTMLUnsafe on <table> creates <tbody> and rows",
+   "streamPrependHTMLUnsafe on <tbody> parses <tr> children directly",
+   "streamPrependHTMLUnsafe on <tr> parses <td> and <th> children directly",
+   "streamReplaceWithHTML targeting child in <svg> context",
+   "streamReplaceWithHTML targeting child in <tr> context",
+   "streamReplaceWithHTMLUnsafe targeting child in <svg> context",
+   "streamReplaceWithHTMLUnsafe targeting child in <tr> context"
+  ]
+ },
+ "domparsing/stream-html-abort-unblocks-rendering-defer.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-abort-unblocks-rendering.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-custom-element-sanitizer.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-custom-element.html": {
+  "status": "CRASH"
+ },
+ "domparsing/stream-html-defer-async-script.html": {
+  "status": "CRASH"
+ },
+ "domparsing/stream-html-disconnected-target-scripts.html": {
+  "fail": [
+   "streamAppendHTMLUnsafe with runScripts: false into a disconnected element: scripts never run",
+   "streamAppendHTMLUnsafe with runScripts: true into a disconnected element: external scripts run async once connected",
+   "streamHTMLUnsafe with runScripts: false into a disconnected element: scripts never run",
+   "streamHTMLUnsafe with runScripts: true into a disconnected element: external scripts run async once connected"
+  ]
+ },
+ "domparsing/stream-html-element.html": {
+  "status": "CRASH"
+ },
+ "domparsing/stream-html-live-document.html": {
+  "status": "CRASH"
+ },
+ "domparsing/stream-html-parser-blocking-script.html": {
+  "status": "CRASH"
+ },
+ "domparsing/stream-html-pending-text.html": {
+  "fail": [
+   "Aborting streamHTML() retains already-flushed text and ignores subsequent writes",
+   "Element.streamAfterHTML() coalesces subsequent text chunks via replace data",
+   "Element.streamAfterHTMLUnsafe() coalesces subsequent text chunks via replace data",
+   "Element.streamAppendHTMLUnsafe() coalesces multi-chunk text via replace data",
+   "Element.streamPrependHTMLUnsafe() coalesces multi-chunk text via replace data",
+   "Resumed fragment parser after self-removing external <script> coalesces trailing text via replace data",
+   "ShadowRoot.streamAppendHTML() coalesces multi-chunk text via replace data",
+   "ShadowRoot.streamAppendHTMLUnsafe() coalesces multi-chunk text via replace data",
+   "ShadowRoot.streamHTML() coalesces multi-chunk text via replace data",
+   "ShadowRoot.streamHTMLUnsafe() coalesces multi-chunk text via replace data",
+   "ShadowRoot.streamPrependHTML() coalesces multi-chunk text via replace data",
+   "ShadowRoot.streamPrependHTMLUnsafe() coalesces multi-chunk text via replace data",
+   "Text.streamAfterHTML() appends streamed text directly to the receiver Text node via replace data",
+   "Text.streamAfterHTMLUnsafe() appends streamed text directly to the receiver Text node via replace data",
+   "streamAppendHTML() appends streamed text to an existing trailing Text node via replace data",
+   "streamAppendHTML() into <style> re-evaluates stylesheet via replace data children changed steps",
+   "streamAppendHTML() into <textarea> coalesces U+0000 replacement characters in RCDATA mode via replace data",
+   "streamAppendHTML() into <textarea> coalesces chunks into existing Text node and updates raw value via replace data",
+   "streamBeforeHTML() appends to referenceChild.previousSibling via replace data and rejects if referenceChild is detached before write()",
+   "streamBeforeHTMLUnsafe({ runScripts: true }) flushes text before mid-parse referenceChild removal and discards trailing characters",
+   "streamHTML() coalesces character tokens per write() and appends subsequent chunks via replace data",
+   "streamHTMLUnsafe({ runScripts: true }) flushes pending text before blocking script and when parser resumes before close()",
+   "streamPrependHTML() inserts a single Text node before firstChild and appends subsequent chunks via replace data",
+   "streamReplaceWithHTML() coalesces streamed text into previousSibling Text node via replace data after removing receiver",
+   "streamReplaceWithHTMLUnsafe() coalesces streamed text into previousSibling Text node via replace data after removing receiver",
+   "template.streamHTML() coalesces streamed text inside template.content via replace data"
+  ]
+ },
+ "domparsing/stream-html-reentrancy.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-run-scripts-option.html": {
+  "status": "CRASH"
+ },
+ "domparsing/stream-html-sanitizer-safe.html": {
+  "fail": [
+   "Comment.streamAfterHTML should use the safe sanitizer",
+   "Comment.streamAfterHTMLUnsafe should not use the safe sanitizer",
+   "Comment.streamBeforeHTML should use the safe sanitizer",
+   "Comment.streamBeforeHTMLUnsafe should not use the safe sanitizer",
+   "Comment.streamReplaceWithHTML should use the safe sanitizer",
+   "Comment.streamReplaceWithHTMLUnsafe should not use the safe sanitizer",
+   "Element.streamAfterHTML should use the safe sanitizer",
+   "Element.streamAfterHTMLUnsafe should not use the safe sanitizer",
+   "Element.streamAppendHTML should use the safe sanitizer",
+   "Element.streamAppendHTMLUnsafe should not use the safe sanitizer",
+   "Element.streamBeforeHTML should use the safe sanitizer",
+   "Element.streamBeforeHTMLUnsafe should not use the safe sanitizer",
+   "Element.streamHTML should use the safe sanitizer",
+   "Element.streamHTMLUnsafe should not use the safe sanitizer",
+   "Element.streamPrependHTML should use the safe sanitizer",
+   "Element.streamPrependHTMLUnsafe should not use the safe sanitizer",
+   "Element.streamReplaceWithHTML should use the safe sanitizer",
+   "Element.streamReplaceWithHTMLUnsafe should not use the safe sanitizer",
+   "ShadowRoot.streamAppendHTML should use the safe sanitizer",
+   "ShadowRoot.streamAppendHTMLUnsafe should not use the safe sanitizer",
+   "ShadowRoot.streamHTML should use the safe sanitizer",
+   "ShadowRoot.streamHTMLUnsafe should not use the safe sanitizer",
+   "ShadowRoot.streamPrependHTML should use the safe sanitizer",
+   "ShadowRoot.streamPrependHTMLUnsafe should not use the safe sanitizer",
+   "Text.streamAfterHTML should use the safe sanitizer",
+   "Text.streamAfterHTMLUnsafe should not use the safe sanitizer",
+   "Text.streamBeforeHTML should use the safe sanitizer",
+   "Text.streamBeforeHTMLUnsafe should not use the safe sanitizer",
+   "Text.streamReplaceWithHTML should use the safe sanitizer",
+   "Text.streamReplaceWithHTMLUnsafe should not use the safe sanitizer"
+  ]
+ },
+ "domparsing/stream-html-sanitizer.html": {
+  "fail": [
+   "element.streamAfterHTML with sanitizer should sanitize template contents",
+   "element.streamAfterHTML with sanitizer {attributes}",
+   "element.streamAfterHTML with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamAfterHTML with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamAfterHTML with sanitizer {element: [{attributes}]}",
+   "element.streamAfterHTML with sanitizer {element: [{removeAttributes}]}",
+   "element.streamAfterHTML with sanitizer {elements}",
+   "element.streamAfterHTML with sanitizer {removeAttributes}",
+   "element.streamAfterHTML with sanitizer {removeElements}",
+   "element.streamAfterHTML with sanitizer {replaceWithChildrenElements}",
+   "element.streamAfterHTML with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamAfterHTML: Noah's Ark clause compares attributes before sanitization",
+   "element.streamAfterHTML: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamAfterHTML: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamAfterHTML: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamAfterHTML: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamAfterHTML: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamAfterHTML: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamAfterHTML: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamAfterHTML: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamAfterHTML: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamAfterHTML: replaced <template> inside a table drops its contents",
+   "element.streamAfterHTML: sanitizer shouldn't allow escaping template",
+   "element.streamAfterHTML: sanitizer takes effect after adoption agency (1)",
+   "element.streamAfterHTML: sanitizer takes effect after adoption agency (2)",
+   "element.streamAfterHTML: sanitizer takes effect after foster parenting",
+   "element.streamAfterHTML: sanitizer with foster parenting: removeElements",
+   "element.streamAfterHTML: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamAfterHTMLUnsafe with sanitizer should sanitize template contents",
+   "element.streamAfterHTMLUnsafe with sanitizer {attributes}",
+   "element.streamAfterHTMLUnsafe with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamAfterHTMLUnsafe with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamAfterHTMLUnsafe with sanitizer {element: [{attributes}]}",
+   "element.streamAfterHTMLUnsafe with sanitizer {element: [{removeAttributes}]}",
+   "element.streamAfterHTMLUnsafe with sanitizer {elements}",
+   "element.streamAfterHTMLUnsafe with sanitizer {removeAttributes}",
+   "element.streamAfterHTMLUnsafe with sanitizer {removeElements}",
+   "element.streamAfterHTMLUnsafe with sanitizer {replaceWithChildrenElements}",
+   "element.streamAfterHTMLUnsafe with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamAfterHTMLUnsafe: Noah's Ark clause compares attributes before sanitization",
+   "element.streamAfterHTMLUnsafe: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamAfterHTMLUnsafe: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamAfterHTMLUnsafe: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamAfterHTMLUnsafe: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamAfterHTMLUnsafe: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamAfterHTMLUnsafe: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamAfterHTMLUnsafe: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamAfterHTMLUnsafe: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamAfterHTMLUnsafe: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamAfterHTMLUnsafe: replaced <template> inside a table drops its contents",
+   "element.streamAfterHTMLUnsafe: sanitizer shouldn't allow escaping template",
+   "element.streamAfterHTMLUnsafe: sanitizer takes effect after adoption agency (1)",
+   "element.streamAfterHTMLUnsafe: sanitizer takes effect after adoption agency (2)",
+   "element.streamAfterHTMLUnsafe: sanitizer takes effect after foster parenting",
+   "element.streamAfterHTMLUnsafe: sanitizer with foster parenting: removeElements",
+   "element.streamAfterHTMLUnsafe: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamAppendHTML with sanitizer should sanitize template contents",
+   "element.streamAppendHTML with sanitizer {attributes}",
+   "element.streamAppendHTML with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamAppendHTML with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamAppendHTML with sanitizer {element: [{attributes}]}",
+   "element.streamAppendHTML with sanitizer {element: [{removeAttributes}]}",
+   "element.streamAppendHTML with sanitizer {elements}",
+   "element.streamAppendHTML with sanitizer {removeAttributes}",
+   "element.streamAppendHTML with sanitizer {removeElements}",
+   "element.streamAppendHTML with sanitizer {replaceWithChildrenElements}",
+   "element.streamAppendHTML with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamAppendHTML: Noah's Ark clause compares attributes before sanitization",
+   "element.streamAppendHTML: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamAppendHTML: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamAppendHTML: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamAppendHTML: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamAppendHTML: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamAppendHTML: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamAppendHTML: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamAppendHTML: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamAppendHTML: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamAppendHTML: replaced <template> inside a table drops its contents",
+   "element.streamAppendHTML: sanitizer shouldn't allow escaping template",
+   "element.streamAppendHTML: sanitizer takes effect after adoption agency (1)",
+   "element.streamAppendHTML: sanitizer takes effect after adoption agency (2)",
+   "element.streamAppendHTML: sanitizer takes effect after foster parenting",
+   "element.streamAppendHTML: sanitizer with foster parenting: removeElements",
+   "element.streamAppendHTML: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamAppendHTMLUnsafe with sanitizer should sanitize template contents",
+   "element.streamAppendHTMLUnsafe with sanitizer {attributes}",
+   "element.streamAppendHTMLUnsafe with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamAppendHTMLUnsafe with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamAppendHTMLUnsafe with sanitizer {element: [{attributes}]}",
+   "element.streamAppendHTMLUnsafe with sanitizer {element: [{removeAttributes}]}",
+   "element.streamAppendHTMLUnsafe with sanitizer {elements}",
+   "element.streamAppendHTMLUnsafe with sanitizer {removeAttributes}",
+   "element.streamAppendHTMLUnsafe with sanitizer {removeElements}",
+   "element.streamAppendHTMLUnsafe with sanitizer {replaceWithChildrenElements}",
+   "element.streamAppendHTMLUnsafe with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamAppendHTMLUnsafe: Noah's Ark clause compares attributes before sanitization",
+   "element.streamAppendHTMLUnsafe: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamAppendHTMLUnsafe: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamAppendHTMLUnsafe: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamAppendHTMLUnsafe: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamAppendHTMLUnsafe: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamAppendHTMLUnsafe: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamAppendHTMLUnsafe: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamAppendHTMLUnsafe: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamAppendHTMLUnsafe: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamAppendHTMLUnsafe: replaced <template> inside a table drops its contents",
+   "element.streamAppendHTMLUnsafe: sanitizer shouldn't allow escaping template",
+   "element.streamAppendHTMLUnsafe: sanitizer takes effect after adoption agency (1)",
+   "element.streamAppendHTMLUnsafe: sanitizer takes effect after adoption agency (2)",
+   "element.streamAppendHTMLUnsafe: sanitizer takes effect after foster parenting",
+   "element.streamAppendHTMLUnsafe: sanitizer with foster parenting: removeElements",
+   "element.streamAppendHTMLUnsafe: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamBeforeHTML with sanitizer should sanitize template contents",
+   "element.streamBeforeHTML with sanitizer {attributes}",
+   "element.streamBeforeHTML with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamBeforeHTML with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamBeforeHTML with sanitizer {element: [{attributes}]}",
+   "element.streamBeforeHTML with sanitizer {element: [{removeAttributes}]}",
+   "element.streamBeforeHTML with sanitizer {elements}",
+   "element.streamBeforeHTML with sanitizer {removeAttributes}",
+   "element.streamBeforeHTML with sanitizer {removeElements}",
+   "element.streamBeforeHTML with sanitizer {replaceWithChildrenElements}",
+   "element.streamBeforeHTML with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamBeforeHTML: Noah's Ark clause compares attributes before sanitization",
+   "element.streamBeforeHTML: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamBeforeHTML: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamBeforeHTML: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamBeforeHTML: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamBeforeHTML: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamBeforeHTML: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamBeforeHTML: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamBeforeHTML: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamBeforeHTML: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamBeforeHTML: replaced <template> inside a table drops its contents",
+   "element.streamBeforeHTML: sanitizer shouldn't allow escaping template",
+   "element.streamBeforeHTML: sanitizer takes effect after adoption agency (1)",
+   "element.streamBeforeHTML: sanitizer takes effect after adoption agency (2)",
+   "element.streamBeforeHTML: sanitizer takes effect after foster parenting",
+   "element.streamBeforeHTML: sanitizer with foster parenting: removeElements",
+   "element.streamBeforeHTML: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamBeforeHTMLUnsafe with sanitizer should sanitize template contents",
+   "element.streamBeforeHTMLUnsafe with sanitizer {attributes}",
+   "element.streamBeforeHTMLUnsafe with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamBeforeHTMLUnsafe with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamBeforeHTMLUnsafe with sanitizer {element: [{attributes}]}",
+   "element.streamBeforeHTMLUnsafe with sanitizer {element: [{removeAttributes}]}",
+   "element.streamBeforeHTMLUnsafe with sanitizer {elements}",
+   "element.streamBeforeHTMLUnsafe with sanitizer {removeAttributes}",
+   "element.streamBeforeHTMLUnsafe with sanitizer {removeElements}",
+   "element.streamBeforeHTMLUnsafe with sanitizer {replaceWithChildrenElements}",
+   "element.streamBeforeHTMLUnsafe with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamBeforeHTMLUnsafe: Noah's Ark clause compares attributes before sanitization",
+   "element.streamBeforeHTMLUnsafe: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamBeforeHTMLUnsafe: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamBeforeHTMLUnsafe: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamBeforeHTMLUnsafe: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamBeforeHTMLUnsafe: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamBeforeHTMLUnsafe: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamBeforeHTMLUnsafe: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamBeforeHTMLUnsafe: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamBeforeHTMLUnsafe: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamBeforeHTMLUnsafe: replaced <template> inside a table drops its contents",
+   "element.streamBeforeHTMLUnsafe: sanitizer shouldn't allow escaping template",
+   "element.streamBeforeHTMLUnsafe: sanitizer takes effect after adoption agency (1)",
+   "element.streamBeforeHTMLUnsafe: sanitizer takes effect after adoption agency (2)",
+   "element.streamBeforeHTMLUnsafe: sanitizer takes effect after foster parenting",
+   "element.streamBeforeHTMLUnsafe: sanitizer with foster parenting: removeElements",
+   "element.streamBeforeHTMLUnsafe: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamHTML with sanitizer should sanitize template contents",
+   "element.streamHTML with sanitizer {attributes}",
+   "element.streamHTML with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamHTML with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamHTML with sanitizer {element: [{attributes}]}",
+   "element.streamHTML with sanitizer {element: [{removeAttributes}]}",
+   "element.streamHTML with sanitizer {elements}",
+   "element.streamHTML with sanitizer {removeAttributes}",
+   "element.streamHTML with sanitizer {removeElements}",
+   "element.streamHTML with sanitizer {replaceWithChildrenElements}",
+   "element.streamHTML with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamHTML: Noah's Ark clause compares attributes before sanitization",
+   "element.streamHTML: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamHTML: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamHTML: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamHTML: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamHTML: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamHTML: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamHTML: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamHTML: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamHTML: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamHTML: replaced <template> inside a table drops its contents",
+   "element.streamHTML: sanitizer shouldn't allow escaping template",
+   "element.streamHTML: sanitizer takes effect after adoption agency (1)",
+   "element.streamHTML: sanitizer takes effect after adoption agency (2)",
+   "element.streamHTML: sanitizer takes effect after foster parenting",
+   "element.streamHTML: sanitizer with foster parenting: removeElements",
+   "element.streamHTML: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamHTML: the adoption agency algorithm does not insert into a document that has a document element",
+   "element.streamHTMLUnsafe with sanitizer should sanitize template contents",
+   "element.streamHTMLUnsafe with sanitizer {attributes}",
+   "element.streamHTMLUnsafe with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamHTMLUnsafe with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamHTMLUnsafe with sanitizer {element: [{attributes}]}",
+   "element.streamHTMLUnsafe with sanitizer {element: [{removeAttributes}]}",
+   "element.streamHTMLUnsafe with sanitizer {elements}",
+   "element.streamHTMLUnsafe with sanitizer {removeAttributes}",
+   "element.streamHTMLUnsafe with sanitizer {removeElements}",
+   "element.streamHTMLUnsafe with sanitizer {replaceWithChildrenElements}",
+   "element.streamHTMLUnsafe with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamHTMLUnsafe: Noah's Ark clause compares attributes before sanitization",
+   "element.streamHTMLUnsafe: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamHTMLUnsafe: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamHTMLUnsafe: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamHTMLUnsafe: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamHTMLUnsafe: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamHTMLUnsafe: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamHTMLUnsafe: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamHTMLUnsafe: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamHTMLUnsafe: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamHTMLUnsafe: replaced <template> inside a table drops its contents",
+   "element.streamHTMLUnsafe: sanitizer shouldn't allow escaping template",
+   "element.streamHTMLUnsafe: sanitizer takes effect after adoption agency (1)",
+   "element.streamHTMLUnsafe: sanitizer takes effect after adoption agency (2)",
+   "element.streamHTMLUnsafe: sanitizer takes effect after foster parenting",
+   "element.streamHTMLUnsafe: sanitizer with foster parenting: removeElements",
+   "element.streamHTMLUnsafe: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamHTMLUnsafe: the adoption agency algorithm does not insert into a document that has a document element",
+   "element.streamPrependHTML with sanitizer should sanitize template contents",
+   "element.streamPrependHTML with sanitizer {attributes}",
+   "element.streamPrependHTML with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamPrependHTML with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamPrependHTML with sanitizer {element: [{attributes}]}",
+   "element.streamPrependHTML with sanitizer {element: [{removeAttributes}]}",
+   "element.streamPrependHTML with sanitizer {elements}",
+   "element.streamPrependHTML with sanitizer {removeAttributes}",
+   "element.streamPrependHTML with sanitizer {removeElements}",
+   "element.streamPrependHTML with sanitizer {replaceWithChildrenElements}",
+   "element.streamPrependHTML with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamPrependHTML: Noah's Ark clause compares attributes before sanitization",
+   "element.streamPrependHTML: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamPrependHTML: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamPrependHTML: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamPrependHTML: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamPrependHTML: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamPrependHTML: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamPrependHTML: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamPrependHTML: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamPrependHTML: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamPrependHTML: replaced <template> inside a table drops its contents",
+   "element.streamPrependHTML: sanitizer shouldn't allow escaping template",
+   "element.streamPrependHTML: sanitizer takes effect after adoption agency (1)",
+   "element.streamPrependHTML: sanitizer takes effect after adoption agency (2)",
+   "element.streamPrependHTML: sanitizer takes effect after foster parenting",
+   "element.streamPrependHTML: sanitizer with foster parenting: removeElements",
+   "element.streamPrependHTML: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamPrependHTMLUnsafe with sanitizer should sanitize template contents",
+   "element.streamPrependHTMLUnsafe with sanitizer {attributes}",
+   "element.streamPrependHTMLUnsafe with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamPrependHTMLUnsafe with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamPrependHTMLUnsafe with sanitizer {element: [{attributes}]}",
+   "element.streamPrependHTMLUnsafe with sanitizer {element: [{removeAttributes}]}",
+   "element.streamPrependHTMLUnsafe with sanitizer {elements}",
+   "element.streamPrependHTMLUnsafe with sanitizer {removeAttributes}",
+   "element.streamPrependHTMLUnsafe with sanitizer {removeElements}",
+   "element.streamPrependHTMLUnsafe with sanitizer {replaceWithChildrenElements}",
+   "element.streamPrependHTMLUnsafe with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamPrependHTMLUnsafe: Noah's Ark clause compares attributes before sanitization",
+   "element.streamPrependHTMLUnsafe: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamPrependHTMLUnsafe: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamPrependHTMLUnsafe: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamPrependHTMLUnsafe: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamPrependHTMLUnsafe: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamPrependHTMLUnsafe: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamPrependHTMLUnsafe: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamPrependHTMLUnsafe: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamPrependHTMLUnsafe: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamPrependHTMLUnsafe: replaced <template> inside a table drops its contents",
+   "element.streamPrependHTMLUnsafe: sanitizer shouldn't allow escaping template",
+   "element.streamPrependHTMLUnsafe: sanitizer takes effect after adoption agency (1)",
+   "element.streamPrependHTMLUnsafe: sanitizer takes effect after adoption agency (2)",
+   "element.streamPrependHTMLUnsafe: sanitizer takes effect after foster parenting",
+   "element.streamPrependHTMLUnsafe: sanitizer with foster parenting: removeElements",
+   "element.streamPrependHTMLUnsafe: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamReplaceWithHTML with sanitizer should sanitize template contents",
+   "element.streamReplaceWithHTML with sanitizer {attributes}",
+   "element.streamReplaceWithHTML with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamReplaceWithHTML with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamReplaceWithHTML with sanitizer {element: [{attributes}]}",
+   "element.streamReplaceWithHTML with sanitizer {element: [{removeAttributes}]}",
+   "element.streamReplaceWithHTML with sanitizer {elements}",
+   "element.streamReplaceWithHTML with sanitizer {removeAttributes}",
+   "element.streamReplaceWithHTML with sanitizer {removeElements}",
+   "element.streamReplaceWithHTML with sanitizer {replaceWithChildrenElements}",
+   "element.streamReplaceWithHTML with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamReplaceWithHTML: Noah's Ark clause compares attributes before sanitization",
+   "element.streamReplaceWithHTML: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamReplaceWithHTML: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamReplaceWithHTML: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamReplaceWithHTML: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamReplaceWithHTML: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamReplaceWithHTML: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamReplaceWithHTML: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamReplaceWithHTML: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamReplaceWithHTML: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamReplaceWithHTML: replaced <template> inside a table drops its contents",
+   "element.streamReplaceWithHTML: sanitizer shouldn't allow escaping template",
+   "element.streamReplaceWithHTML: sanitizer takes effect after adoption agency (1)",
+   "element.streamReplaceWithHTML: sanitizer takes effect after adoption agency (2)",
+   "element.streamReplaceWithHTML: sanitizer takes effect after foster parenting",
+   "element.streamReplaceWithHTML: sanitizer with foster parenting: removeElements",
+   "element.streamReplaceWithHTML: sanitizer with foster parenting: replaceWithChildrenElements",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer should sanitize template contents",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {attributes}",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {comments: false} drops comments, including ones split across chunks",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {comments: true} keeps comments, including ones split across chunks",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {element: [{attributes}]}",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {element: [{removeAttributes}]}",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {elements}",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {removeAttributes}",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {removeElements}",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {replaceWithChildrenElements}",
+   "element.streamReplaceWithHTMLUnsafe with sanitizer {replaceWithChildrenElements} and text",
+   "element.streamReplaceWithHTMLUnsafe: Noah's Ark clause compares attributes before sanitization",
+   "element.streamReplaceWithHTMLUnsafe: Noah's Ark clause still applies to identical sanitized attributes",
+   "element.streamReplaceWithHTMLUnsafe: a <form> in removeElements is removed along with its descendants and does not become the form owner",
+   "element.streamReplaceWithHTMLUnsafe: a <form> in replaceWithChildrenElements does not become the form owner",
+   "element.streamReplaceWithHTMLUnsafe: a kept <form> is the form owner of parsed form-associated elements",
+   "element.streamReplaceWithHTMLUnsafe: foster parenting when table's parent in stack is in replaceWithChildrenElements",
+   "element.streamReplaceWithHTMLUnsafe: foster-parented replaceWithChildrenElements element unwraps before table",
+   "element.streamReplaceWithHTMLUnsafe: mutating the sanitizer while streaming does not affect the originally given sanitizer",
+   "element.streamReplaceWithHTMLUnsafe: passing an invalid sanitizer config should not create the stream or mutate the DOM",
+   "element.streamReplaceWithHTMLUnsafe: replaceWithChildrenElements preserves ownerDocument and does not attach inner declarative shadow root",
+   "element.streamReplaceWithHTMLUnsafe: replaced <template> inside a table drops its contents",
+   "element.streamReplaceWithHTMLUnsafe: sanitizer shouldn't allow escaping template",
+   "element.streamReplaceWithHTMLUnsafe: sanitizer takes effect after adoption agency (1)",
+   "element.streamReplaceWithHTMLUnsafe: sanitizer takes effect after adoption agency (2)",
+   "element.streamReplaceWithHTMLUnsafe: sanitizer takes effect after foster parenting",
+   "element.streamReplaceWithHTMLUnsafe: sanitizer with foster parenting: removeElements",
+   "element.streamReplaceWithHTMLUnsafe: sanitizer with foster parenting: replaceWithChildrenElements"
+  ]
+ },
+ "domparsing/stream-html-script-safe.html": {
+  "fail": [
+   "Streaming setter streamHTML targeting an HTML <script> element throws NotSupportedError and preserves children"
+  ]
+ },
+ "domparsing/stream-html-stylesheet-does-not-block-scripts.html": {
+  "fail": [
+   "streamAppendHTMLUnsafe: a pending style sheet in the live document does not block a streamed inline script",
+   "streamAppendHTMLUnsafe: a streamed <link rel=stylesheet> does not block a following streamed external script",
+   "streamAppendHTMLUnsafe: a streamed <link rel=stylesheet> does not block a following streamed inline script",
+   "streamHTMLUnsafe: a pending style sheet in the live document does not block a streamed inline script",
+   "streamHTMLUnsafe: a streamed <link rel=stylesheet> does not block a following streamed external script",
+   "streamHTMLUnsafe: a streamed <link rel=stylesheet> does not block a following streamed inline script",
+   "streamPrependHTMLUnsafe: a pending style sheet in the live document does not block a streamed inline script",
+   "streamPrependHTMLUnsafe: a streamed <link rel=stylesheet> does not block a following streamed external script",
+   "streamPrependHTMLUnsafe: a streamed <link rel=stylesheet> does not block a following streamed inline script"
+  ]
+ },
+ "domparsing/stream-html-unsafe.html": {
+  "fail": [
+   "Aborting streamHTMLUnsafe with an open <style> element pops open elements and applies styles",
+   "Aborting streamHTMLUnsafe()",
+   "Interleaved streamHTMLUnsafe() writes",
+   "piping a response into streamHTMLUnsafe()",
+   "streamHTMLUnsafe into a ShadowRoot",
+   "streamHTMLUnsafe into a template",
+   "streamHTMLUnsafe should execute scripts when connected",
+   "streamHTMLUnsafe should not execute scripts when disconnected",
+   "streamHTMLUnsafe should not execute unclosed scripts on abort",
+   "streamHTMLUnsafe() can stream into <style>",
+   "streamHTMLUnsafe() does not buffer until close()",
+   "streamHTMLUnsafe() inserts bare text before close()",
+   "streamHTMLUnsafe() should remove existing content immediately",
+   "streamHTMLUnsafe: abort() while a write that aborts the parser is in flight",
+   "writing a Symbol to streamHTMLUnsafe()",
+   "writing a string to streamHTMLUnsafe()",
+   "writing null or undefined to streamHTMLUnsafe()",
+   "writing numbers to streamHTMLUnsafe()"
+  ]
+ },
+ "domparsing/stream-html-with-declarative-shadow-root.html": {
+  "fail": [
+   "element.streamAfterHTML (sanitization===none)",
+   "element.streamAfterHTML (sanitization===remove-internal)",
+   "element.streamAfterHTML (sanitization===remove-shadow-root)",
+   "element.streamAfterHTMLUnsafe (sanitization===none)",
+   "element.streamAfterHTMLUnsafe (sanitization===remove-internal)",
+   "element.streamAfterHTMLUnsafe (sanitization===remove-shadow-root)",
+   "element.streamAppendHTML (sanitization===none)",
+   "element.streamAppendHTML (sanitization===remove-internal)",
+   "element.streamAppendHTML (sanitization===remove-shadow-root)",
+   "element.streamAppendHTMLUnsafe (sanitization===none)",
+   "element.streamAppendHTMLUnsafe (sanitization===remove-internal)",
+   "element.streamAppendHTMLUnsafe (sanitization===remove-shadow-root)",
+   "element.streamBeforeHTML (sanitization===none)",
+   "element.streamBeforeHTML (sanitization===remove-internal)",
+   "element.streamBeforeHTML (sanitization===remove-shadow-root)",
+   "element.streamBeforeHTMLUnsafe (sanitization===none)",
+   "element.streamBeforeHTMLUnsafe (sanitization===remove-internal)",
+   "element.streamBeforeHTMLUnsafe (sanitization===remove-shadow-root)",
+   "element.streamHTML (sanitization===none)",
+   "element.streamHTML (sanitization===remove-internal)",
+   "element.streamHTML (sanitization===remove-shadow-root)",
+   "element.streamHTMLUnsafe (sanitization===none)",
+   "element.streamHTMLUnsafe (sanitization===remove-internal)",
+   "element.streamHTMLUnsafe (sanitization===remove-shadow-root)",
+   "element.streamPrependHTML (sanitization===none)",
+   "element.streamPrependHTML (sanitization===remove-internal)",
+   "element.streamPrependHTML (sanitization===remove-shadow-root)",
+   "element.streamPrependHTMLUnsafe (sanitization===none)",
+   "element.streamPrependHTMLUnsafe (sanitization===remove-internal)",
+   "element.streamPrependHTMLUnsafe (sanitization===remove-shadow-root)",
+   "element.streamReplaceWithHTML (sanitization===none)",
+   "element.streamReplaceWithHTML (sanitization===remove-internal)",
+   "element.streamReplaceWithHTML (sanitization===remove-shadow-root)",
+   "element.streamReplaceWithHTMLUnsafe (sanitization===none)",
+   "element.streamReplaceWithHTMLUnsafe (sanitization===remove-internal)",
+   "element.streamReplaceWithHTMLUnsafe (sanitization===remove-shadow-root)",
+   "streamAfterHTML: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamAfterHTMLUnsafe: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamAppendHTML: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamAppendHTMLUnsafe: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamBeforeHTML: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamBeforeHTMLUnsafe: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamHTML: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamHTMLUnsafe does not enable declarative shadow roots for subsequent innerHTML or document.write()",
+   "streamHTMLUnsafe: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamPrependHTML: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamPrependHTMLUnsafe: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamReplaceWithHTML: a top-level <template shadowrootmode> is inserted as a plain template",
+   "streamReplaceWithHTMLUnsafe: a top-level <template shadowrootmode> is inserted as a plain template"
+  ]
+ },
+ "domparsing/stream-html-with-trusted-types-createParserOptions-order.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-with-trusted-types-error-in-policy.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-with-trusted-types-no-createParserOptions.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-with-trusted-types-pass-trusted.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-with-trusted-types-report-only.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-with-trusted-types-reporting.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-with-trusted-types-runScripts-can-be-turned-on.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-with-trusted-types-runScripts-off.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html-with-trusted-types-sanitizer.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-html.html": {
+  "fail": [
+   "Aborting streamHTML with an open <style> element pops open elements and applies styles",
+   "Aborting streamHTML()",
+   "Interleaved streamHTML() writes",
+   "piping a response into streamHTML()",
+   "streamHTML on ShadowRoot",
+   "streamHTML on ShadowRoot uses safe sanitizer",
+   "streamHTML on a template replaces its template contents",
+   "streamHTML should not execute scripts when connected",
+   "streamHTML should pass sanitizer options",
+   "streamHTML uses safe sanitizer",
+   "streamHTML() can stream into <style>",
+   "streamHTML() does not buffer until close()",
+   "streamHTML() should remove existing content immediately",
+   "writing a Symbol to streamHTML()",
+   "writing a Uint8Array to streamHTML() stringifies it instead of decoding bytes",
+   "writing a string to streamHTML()",
+   "writing null or undefined to streamHTML()",
+   "writing numbers to streamHTML()"
+  ]
+ },
+ "domparsing/stream-insertion-logic.html": {
+  "status": "CRASH"
+ },
+ "domparsing/stream-positional-template-child.html": {
+  "fail": [
+   "streamAfterHTML on a child of a template content",
+   "streamAfterHTML on a direct child of a template element throws HierarchyRequestError",
+   "streamAfterHTMLUnsafe on a child of a template content",
+   "streamAfterHTMLUnsafe on a direct child of a template element throws HierarchyRequestError",
+   "streamBeforeHTML on a child of a template content",
+   "streamBeforeHTML on a direct child of a template element throws HierarchyRequestError",
+   "streamBeforeHTMLUnsafe on a child of a template content",
+   "streamBeforeHTMLUnsafe on a direct child of a template element throws HierarchyRequestError",
+   "streamReplaceWithHTML on a child of a template content",
+   "streamReplaceWithHTML on a direct child of a template element throws HierarchyRequestError",
+   "streamReplaceWithHTMLUnsafe on a child of a template content",
+   "streamReplaceWithHTMLUnsafe on a direct child of a template element throws HierarchyRequestError"
+  ]
+ },
+ "domparsing/stream-positional.html": {
+  "fail": [
+   "streamAfterHTML is not exposed on Document or DocumentFragment",
+   "streamAfterHTML is not exposed on DocumentType",
+   "streamAfterHTML on child of HTMLTemplateElement content streams after child",
+   "streamAfterHTML on detached Text node throw if node has no parent",
+   "streamAfterHTML returns a [NewObject] WritableStream on Element and CharacterData",
+   "streamAfterHTML throw if node has no parent",
+   "streamAfterHTML throw if parent is a Document",
+   "streamAfterHTML throw if parent is a DocumentFragment",
+   "streamAfterHTML throws HierarchyRequestError before validating the sanitizer config",
+   "streamAfterHTML works on Comment",
+   "streamAfterHTML works on ProcessingInstruction",
+   "streamAfterHTML({\"runScripts\":false}) should not run scripts",
+   "streamAfterHTML({\"runScripts\":true}) should not run scripts",
+   "streamAfterHTML({}) with <p>A</p> and <p>B</p>",
+   "streamAfterHTML({}) with <p>A</p> and B",
+   "streamAfterHTML({}) with A and <p>B</p>",
+   "streamAfterHTML({}) with A and B",
+   "streamAfterHTMLUnsafe is not exposed on Document or DocumentFragment",
+   "streamAfterHTMLUnsafe is not exposed on DocumentType",
+   "streamAfterHTMLUnsafe on child of HTMLTemplateElement content streams after child",
+   "streamAfterHTMLUnsafe on detached Text node throw if node has no parent",
+   "streamAfterHTMLUnsafe returns a [NewObject] WritableStream on Element and CharacterData",
+   "streamAfterHTMLUnsafe throw if node has no parent",
+   "streamAfterHTMLUnsafe throw if parent is a Document",
+   "streamAfterHTMLUnsafe throw if parent is a DocumentFragment",
+   "streamAfterHTMLUnsafe throws HierarchyRequestError before validating the sanitizer config",
+   "streamAfterHTMLUnsafe works on Comment",
+   "streamAfterHTMLUnsafe works on ProcessingInstruction",
+   "streamAfterHTMLUnsafe({\"runScripts\":false}) should not run scripts",
+   "streamAfterHTMLUnsafe({\"runScripts\":true}) should run scripts",
+   "streamAfterHTMLUnsafe({}) with <p>A</p> and <p>B</p>",
+   "streamAfterHTMLUnsafe({}) with <p>A</p> and B",
+   "streamAfterHTMLUnsafe({}) with A and <p>B</p>",
+   "streamAfterHTMLUnsafe({}) with A and B",
+   "streamAppendHTML is not exposed on Document or DocumentFragment",
+   "streamAppendHTML on HTMLTemplateElement appends to content",
+   "streamAppendHTML returns a [NewObject] WritableStream on Element and ShadowRoot",
+   "streamAppendHTML({\"runScripts\":false}) should not run scripts",
+   "streamAppendHTML({\"runScripts\":true}) should not run scripts",
+   "streamAppendHTML({}) with <p>A</p> and <p>B</p>",
+   "streamAppendHTML({}) with <p>A</p> and B",
+   "streamAppendHTML({}) with A and <p>B</p>",
+   "streamAppendHTML({}) with A and B",
+   "streamAppendHTMLUnsafe is not exposed on Document or DocumentFragment",
+   "streamAppendHTMLUnsafe on HTMLTemplateElement appends to content",
+   "streamAppendHTMLUnsafe returns a [NewObject] WritableStream on Element and ShadowRoot",
+   "streamAppendHTMLUnsafe({\"runScripts\":false}) should not run scripts",
+   "streamAppendHTMLUnsafe({\"runScripts\":true}) should run scripts",
+   "streamAppendHTMLUnsafe({}) with <p>A</p> and <p>B</p>",
+   "streamAppendHTMLUnsafe({}) with <p>A</p> and B",
+   "streamAppendHTMLUnsafe({}) with A and <p>B</p>",
+   "streamAppendHTMLUnsafe({}) with A and B",
+   "streamBeforeHTML is not exposed on Document or DocumentFragment",
+   "streamBeforeHTML is not exposed on DocumentType",
+   "streamBeforeHTML on child of HTMLTemplateElement content streams before child",
+   "streamBeforeHTML on detached Text node throw if node has no parent",
+   "streamBeforeHTML returns a [NewObject] WritableStream on Element and CharacterData",
+   "streamBeforeHTML throw if node has no parent",
+   "streamBeforeHTML throw if parent is a Document",
+   "streamBeforeHTML throw if parent is a DocumentFragment",
+   "streamBeforeHTML throws HierarchyRequestError before validating the sanitizer config",
+   "streamBeforeHTML works on Comment",
+   "streamBeforeHTML works on ProcessingInstruction",
+   "streamBeforeHTML({\"runScripts\":false}) should not run scripts",
+   "streamBeforeHTML({\"runScripts\":true}) should not run scripts",
+   "streamBeforeHTML({}) with <p>A</p> and <p>B</p>",
+   "streamBeforeHTML({}) with <p>A</p> and B",
+   "streamBeforeHTML({}) with A and <p>B</p>",
+   "streamBeforeHTML({}) with A and B",
+   "streamBeforeHTMLUnsafe is not exposed on Document or DocumentFragment",
+   "streamBeforeHTMLUnsafe is not exposed on DocumentType",
+   "streamBeforeHTMLUnsafe on child of HTMLTemplateElement content streams before child",
+   "streamBeforeHTMLUnsafe on detached Text node throw if node has no parent",
+   "streamBeforeHTMLUnsafe returns a [NewObject] WritableStream on Element and CharacterData",
+   "streamBeforeHTMLUnsafe throw if node has no parent",
+   "streamBeforeHTMLUnsafe throw if parent is a Document",
+   "streamBeforeHTMLUnsafe throw if parent is a DocumentFragment",
+   "streamBeforeHTMLUnsafe throws HierarchyRequestError before validating the sanitizer config",
+   "streamBeforeHTMLUnsafe works on Comment",
+   "streamBeforeHTMLUnsafe works on ProcessingInstruction",
+   "streamBeforeHTMLUnsafe({\"runScripts\":false}) should not run scripts",
+   "streamBeforeHTMLUnsafe({\"runScripts\":true}) should run scripts",
+   "streamBeforeHTMLUnsafe({}) with <p>A</p> and <p>B</p>",
+   "streamBeforeHTMLUnsafe({}) with <p>A</p> and B",
+   "streamBeforeHTMLUnsafe({}) with A and <p>B</p>",
+   "streamBeforeHTMLUnsafe({}) with A and B",
+   "streamHTML is not exposed on Document or DocumentFragment",
+   "streamHTML returns a [NewObject] WritableStream on Element and ShadowRoot",
+   "streamHTMLUnsafe is not exposed on Document or DocumentFragment",
+   "streamHTMLUnsafe returns a [NewObject] WritableStream on Element and ShadowRoot",
+   "streamPrependHTML is not exposed on Document or DocumentFragment",
+   "streamPrependHTML on HTMLTemplateElement prepends to content",
+   "streamPrependHTML returns a [NewObject] WritableStream on Element and ShadowRoot",
+   "streamPrependHTML({\"runScripts\":false}) should not run scripts",
+   "streamPrependHTML({\"runScripts\":true}) should not run scripts",
+   "streamPrependHTML({}) with <p>A</p> and <p>B</p>",
+   "streamPrependHTML({}) with <p>A</p> and B",
+   "streamPrependHTML({}) with A and <p>B</p>",
+   "streamPrependHTML({}) with A and B",
+   "streamPrependHTMLUnsafe is not exposed on Document or DocumentFragment",
+   "streamPrependHTMLUnsafe on HTMLTemplateElement prepends to content",
+   "streamPrependHTMLUnsafe returns a [NewObject] WritableStream on Element and ShadowRoot",
+   "streamPrependHTMLUnsafe({\"runScripts\":false}) should not run scripts",
+   "streamPrependHTMLUnsafe({\"runScripts\":true}) should run scripts",
+   "streamPrependHTMLUnsafe({}) with <p>A</p> and <p>B</p>",
+   "streamPrependHTMLUnsafe({}) with <p>A</p> and B",
+   "streamPrependHTMLUnsafe({}) with A and <p>B</p>",
+   "streamPrependHTMLUnsafe({}) with A and B",
+   "streamReplaceWithHTML is not exposed on Document or DocumentFragment",
+   "streamReplaceWithHTML is not exposed on DocumentType",
+   "streamReplaceWithHTML on child of HTMLTemplateElement content replaces child",
+   "streamReplaceWithHTML on detached Text node throw if node has no parent",
+   "streamReplaceWithHTML returns a [NewObject] WritableStream on Element and CharacterData",
+   "streamReplaceWithHTML throw if node has no parent",
+   "streamReplaceWithHTML throw if parent is a Document",
+   "streamReplaceWithHTML throw if parent is a DocumentFragment",
+   "streamReplaceWithHTML throws HierarchyRequestError before validating the sanitizer config",
+   "streamReplaceWithHTML works on Comment",
+   "streamReplaceWithHTML works on ProcessingInstruction",
+   "streamReplaceWithHTML({\"runScripts\":false}) should not run scripts",
+   "streamReplaceWithHTML({\"runScripts\":true}) should not run scripts",
+   "streamReplaceWithHTML({}) with <p>A</p> and <p>B</p>",
+   "streamReplaceWithHTML({}) with <p>A</p> and B",
+   "streamReplaceWithHTML({}) with A and <p>B</p>",
+   "streamReplaceWithHTML({}) with A and B",
+   "streamReplaceWithHTMLUnsafe is not exposed on Document or DocumentFragment",
+   "streamReplaceWithHTMLUnsafe is not exposed on DocumentType",
+   "streamReplaceWithHTMLUnsafe on child of HTMLTemplateElement content replaces child",
+   "streamReplaceWithHTMLUnsafe on detached Text node throw if node has no parent",
+   "streamReplaceWithHTMLUnsafe returns a [NewObject] WritableStream on Element and CharacterData",
+   "streamReplaceWithHTMLUnsafe throw if node has no parent",
+   "streamReplaceWithHTMLUnsafe throw if parent is a Document",
+   "streamReplaceWithHTMLUnsafe throw if parent is a DocumentFragment",
+   "streamReplaceWithHTMLUnsafe throws HierarchyRequestError before validating the sanitizer config",
+   "streamReplaceWithHTMLUnsafe works on Comment",
+   "streamReplaceWithHTMLUnsafe works on ProcessingInstruction",
+   "streamReplaceWithHTMLUnsafe({\"runScripts\":false}) should not run scripts",
+   "streamReplaceWithHTMLUnsafe({\"runScripts\":true}) should run scripts",
+   "streamReplaceWithHTMLUnsafe({}) with <p>A</p> and <p>B</p>",
+   "streamReplaceWithHTMLUnsafe({}) with <p>A</p> and B",
+   "streamReplaceWithHTMLUnsafe({}) with A and <p>B</p>",
+   "streamReplaceWithHTMLUnsafe({}) with A and B"
+  ]
+ },
+ "domparsing/stream-sanitizer-customized-builtins.html": {
+  "status": "ERROR"
+ },
+ "domparsing/stream-sanitizer-img-ctor.html": {
+  "fail": [
+   "Control check for streamAfterHTMLUnsafe",
+   "Control check for streamAppendHTMLUnsafe",
+   "Control check for streamBeforeHTMLUnsafe",
+   "Control check for streamHTMLUnsafe",
+   "Control check for streamPrependHTMLUnsafe",
+   "Control check for streamReplaceWithHTMLUnsafe",
+   "Sanitizer bypass check for streamAfterHTML with attributes src only",
+   "Sanitizer bypass check for streamAfterHTML with default safe config",
+   "Sanitizer bypass check for streamAfterHTML with removeAttributes onerror",
+   "Sanitizer bypass check for streamAfterHTML with removeAttributes src",
+   "Sanitizer bypass check for streamAfterHTML with removeElements div with nested img",
+   "Sanitizer bypass check for streamAfterHTML with removeElements img",
+   "Sanitizer bypass check for streamAfterHTMLUnsafe with attributes src only",
+   "Sanitizer bypass check for streamAfterHTMLUnsafe with default safe config",
+   "Sanitizer bypass check for streamAfterHTMLUnsafe with removeAttributes onerror",
+   "Sanitizer bypass check for streamAfterHTMLUnsafe with removeAttributes src",
+   "Sanitizer bypass check for streamAfterHTMLUnsafe with removeElements div with nested img",
+   "Sanitizer bypass check for streamAfterHTMLUnsafe with removeElements img",
+   "Sanitizer bypass check for streamAppendHTML with attributes src only",
+   "Sanitizer bypass check for streamAppendHTML with default safe config",
+   "Sanitizer bypass check for streamAppendHTML with removeAttributes onerror",
+   "Sanitizer bypass check for streamAppendHTML with removeAttributes src",
+   "Sanitizer bypass check for streamAppendHTML with removeElements div with nested img",
+   "Sanitizer bypass check for streamAppendHTML with removeElements img",
+   "Sanitizer bypass check for streamAppendHTMLUnsafe with attributes src only",
+   "Sanitizer bypass check for streamAppendHTMLUnsafe with default safe config",
+   "Sanitizer bypass check for streamAppendHTMLUnsafe with removeAttributes onerror",
+   "Sanitizer bypass check for streamAppendHTMLUnsafe with removeAttributes src",
+   "Sanitizer bypass check for streamAppendHTMLUnsafe with removeElements div with nested img",
+   "Sanitizer bypass check for streamAppendHTMLUnsafe with removeElements img",
+   "Sanitizer bypass check for streamBeforeHTML with attributes src only",
+   "Sanitizer bypass check for streamBeforeHTML with default safe config",
+   "Sanitizer bypass check for streamBeforeHTML with removeAttributes onerror",
+   "Sanitizer bypass check for streamBeforeHTML with removeAttributes src",
+   "Sanitizer bypass check for streamBeforeHTML with removeElements div with nested img",
+   "Sanitizer bypass check for streamBeforeHTML with removeElements img",
+   "Sanitizer bypass check for streamBeforeHTMLUnsafe with attributes src only",
+   "Sanitizer bypass check for streamBeforeHTMLUnsafe with default safe config",
+   "Sanitizer bypass check for streamBeforeHTMLUnsafe with removeAttributes onerror",
+   "Sanitizer bypass check for streamBeforeHTMLUnsafe with removeAttributes src",
+   "Sanitizer bypass check for streamBeforeHTMLUnsafe with removeElements div with nested img",
+   "Sanitizer bypass check for streamBeforeHTMLUnsafe with removeElements img",
+   "Sanitizer bypass check for streamHTML with attributes src only",
+   "Sanitizer bypass check for streamHTML with default safe config",
+   "Sanitizer bypass check for streamHTML with removeAttributes onerror",
+   "Sanitizer bypass check for streamHTML with removeAttributes src",
+   "Sanitizer bypass check for streamHTML with removeElements div with nested img",
+   "Sanitizer bypass check for streamHTML with removeElements img",
+   "Sanitizer bypass check for streamHTMLUnsafe with attributes src only",
+   "Sanitizer bypass check for streamHTMLUnsafe with default safe config",
+   "Sanitizer bypass check for streamHTMLUnsafe with removeAttributes onerror",
+   "Sanitizer bypass check for streamHTMLUnsafe with removeAttributes src",
+   "Sanitizer bypass check for streamHTMLUnsafe with removeElements div with nested img",
+   "Sanitizer bypass check for streamHTMLUnsafe with removeElements img",
+   "Sanitizer bypass check for streamPrependHTML with attributes src only",
+   "Sanitizer bypass check for streamPrependHTML with default safe config",
+   "Sanitizer bypass check for streamPrependHTML with removeAttributes onerror",
+   "Sanitizer bypass check for streamPrependHTML with removeAttributes src",
+   "Sanitizer bypass check for streamPrependHTML with removeElements div with nested img",
+   "Sanitizer bypass check for streamPrependHTML with removeElements img",
+   "Sanitizer bypass check for streamPrependHTMLUnsafe with attributes src only",
+   "Sanitizer bypass check for streamPrependHTMLUnsafe with default safe config",
+   "Sanitizer bypass check for streamPrependHTMLUnsafe with removeAttributes onerror",
+   "Sanitizer bypass check for streamPrependHTMLUnsafe with removeAttributes src",
+   "Sanitizer bypass check for streamPrependHTMLUnsafe with removeElements div with nested img",
+   "Sanitizer bypass check for streamPrependHTMLUnsafe with removeElements img",
+   "Sanitizer bypass check for streamReplaceWithHTML with attributes src only",
+   "Sanitizer bypass check for streamReplaceWithHTML with default safe config",
+   "Sanitizer bypass check for streamReplaceWithHTML with removeAttributes onerror",
+   "Sanitizer bypass check for streamReplaceWithHTML with removeAttributes src",
+   "Sanitizer bypass check for streamReplaceWithHTML with removeElements div with nested img",
+   "Sanitizer bypass check for streamReplaceWithHTML with removeElements img",
+   "Sanitizer bypass check for streamReplaceWithHTMLUnsafe with attributes src only",
+   "Sanitizer bypass check for streamReplaceWithHTMLUnsafe with default safe config",
+   "Sanitizer bypass check for streamReplaceWithHTMLUnsafe with removeAttributes onerror",
+   "Sanitizer bypass check for streamReplaceWithHTMLUnsafe with removeAttributes src",
+   "Sanitizer bypass check for streamReplaceWithHTMLUnsafe with removeElements div with nested img",
+   "Sanitizer bypass check for streamReplaceWithHTMLUnsafe with removeElements img"
+  ]
+ },
+ "domparsing/stream-sanitizer-resource-fetch.html": {
+  "fail": [
+   "Control: streamAfterHTMLUnsafe initiates resource fetch when src is preserved",
+   "Control: streamAppendHTMLUnsafe initiates resource fetch when src is preserved",
+   "Control: streamBeforeHTMLUnsafe initiates resource fetch when src is preserved",
+   "Control: streamHTMLUnsafe initiates resource fetch when src is preserved",
+   "Control: streamPrependHTMLUnsafe initiates resource fetch when src is preserved",
+   "Control: streamReplaceWithHTMLUnsafe initiates resource fetch when src is preserved",
+   "streamAfterHTML prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamAfterHTML prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamAfterHTML prevents server-observable resource fetch when src attribute is sanitized",
+   "streamAfterHTMLUnsafe prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamAfterHTMLUnsafe prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamAfterHTMLUnsafe prevents server-observable resource fetch when src attribute is sanitized",
+   "streamAppendHTML prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamAppendHTML prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamAppendHTML prevents server-observable resource fetch when src attribute is sanitized",
+   "streamAppendHTMLUnsafe prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamAppendHTMLUnsafe prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamAppendHTMLUnsafe prevents server-observable resource fetch when src attribute is sanitized",
+   "streamBeforeHTML prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamBeforeHTML prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamBeforeHTML prevents server-observable resource fetch when src attribute is sanitized",
+   "streamBeforeHTMLUnsafe prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamBeforeHTMLUnsafe prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamBeforeHTMLUnsafe prevents server-observable resource fetch when src attribute is sanitized",
+   "streamHTML prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamHTML prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamHTML prevents server-observable resource fetch when src attribute is sanitized",
+   "streamHTMLUnsafe prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamHTMLUnsafe prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamHTMLUnsafe prevents server-observable resource fetch when src attribute is sanitized",
+   "streamPrependHTML prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamPrependHTML prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamPrependHTML prevents server-observable resource fetch when src attribute is sanitized",
+   "streamPrependHTMLUnsafe prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamPrependHTMLUnsafe prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamPrependHTMLUnsafe prevents server-observable resource fetch when src attribute is sanitized",
+   "streamReplaceWithHTML prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamReplaceWithHTML prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamReplaceWithHTML prevents server-observable resource fetch when src attribute is sanitized",
+   "streamReplaceWithHTMLUnsafe prevents server-observable resource fetch when <img> is inside a removed element",
+   "streamReplaceWithHTMLUnsafe prevents server-observable resource fetch when <img> is removed by sanitizer",
+   "streamReplaceWithHTMLUnsafe prevents server-observable resource fetch when src attribute is sanitized"
+  ]
+ },
+ "domparsing/stream-tokenizer-context.html": {
+  "status": "CRASH"
+ },
+ "domparsing/unclosed-script-already-started.html": {
+  "fail": [
+   "Unclosed <script> from createContextualFragment() never runs"
+  ]
+ },
+ "domparsing/unsafe-and-trusted-types-external-scripts-async.html": {
+  "status": "ERROR"
+ },
+ "domxpath/absolute-location-path-attribute-context.html": {
+  "fail": [
+   "/ selects the document when the context node is an attribute of a connected element"
+  ]
+ },
+ "domxpath/booleans.html": {
+  "fail": [
+   "\"or\" operator depending on the context node"
+  ]
+ },
+ "domxpath/elements-are-parents-of-their-attributes.html": {
+  "fail": [
+   "Elements are parents of their attributes"
+  ]
+ },
+ "domxpath/evaluate-non-node-set-result-type.html": {
+  "fail": [
+   "evaluate(\"string(/)\") with UNORDERED_NODE_ITERATOR_TYPE throws TypeError"
+  ]
+ },
+ "domxpath/evaluator-constructor.html": {
+  "fail": [
+   "Constructor with 'new'"
+  ]
+ },
+ "domxpath/fn-concat.html": {
+  "fail": [
+   "concat() arguments depending on the context node"
+  ]
+ },
+ "domxpath/fn-contains.html": {
+  "fail": [
+   "contains() arguments depending on the context node"
+  ]
+ },
+ "domxpath/fn-id.html": {
+  "fail": [
+   "id(\"test1\"): <root><div id=\"test1\">Match</div></root>"
+  ]
+ },
+ "domxpath/fn-lang.html": {
+  "fail": [
+   "lang(\"en\"): <root><match xml:lang=\"en\"/></root>"
+  ]
+ },
+ "domxpath/fn-normalize-space.html": {
+  "fail": [
+   "normalize-space() without arguments"
+  ]
+ },
+ "domxpath/fn-starts-with.html": {
+  "fail": [
+   "starts-with() arguments depending on the context node"
+  ]
+ },
+ "domxpath/fn-substring-after.html": {
+  "fail": [
+   "substring-after() arguments depending on the context node"
+  ]
+ },
+ "domxpath/fn-substring-before.html": {
+  "fail": [
+   "substring-before() arguments depending on the context node"
+  ]
+ },
+ "domxpath/fn-substring.html": {
+  "fail": [
+   "substring() arguments depending on the context node"
+  ]
+ },
+ "domxpath/fn-translate.html": {
+  "fail": [
+   "translate() arguments depending on the context node"
+  ]
+ },
+ "domxpath/fns-name-related.html": {
+  "fail": [
+   "fns-name-related"
+  ]
+ },
+ "domxpath/lexical-structure.html": {
+  "fail": [
+   "Literal: Only ' and \" should be handled as literal quotes."
+  ]
+ },
+ "domxpath/node-set-tree-order.html": {
+  "fail": [
+   "Temporary node sets created during evaluation must be in tree order"
+  ]
+ },
+ "domxpath/node-sets.html": {
+  "fail": [
+   "| operator should evaluate both sides of expressions with the same context node"
+  ]
+ },
+ "domxpath/numbers.html": {
+  "fail": [
+   "\"+\" operator depending on the context node"
+  ]
+ },
+ "domxpath/predicates.html": {
+  "fail": [
+   "An expression in a predicate should not change the context node"
+  ]
+ },
+ "domxpath/resolver-callback-interface.html": {
+  "fail": [
+   "callable resolver"
+  ]
+ },
+ "domxpath/resolver-non-string-result.html": {
+  "fail": [
+   "boolean",
+   "null",
+   "number",
+   "object coercion (abrupt completion)",
+   "symbol",
+   "undefined"
+  ]
+ },
+ "domxpath/result-iterateNext.html": {
+  "fail": [
+   "Using an ordered iterator without modifying the dom should yield the expected elements in correct order without errors."
+  ]
+ },
+ "domxpath/text-html-attributes.html": {
+  "fail": [
+   "Select html element based on attribute"
+  ]
+ },
+ "domxpath/text-html-elements.html": {
+  "fail": [
+   "HTML elements no namespace prefix"
+  ]
+ },
+ "domxpath/xml_xpath_runner.html": {
+  "status": "ERROR"
+ },
+ "domxpath/xpath-shadow-dom.html": {
+  "fail": [
+   "XPath //span should find element in Declarative Shadow DOM when evaluated on the element itself"
+  ]
+ },
+ "domxpath/xpathevaluatorbase-creatensresolver.html": {
+  "status": "ERROR"
+ }
+}
