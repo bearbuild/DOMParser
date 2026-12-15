@@ -322,4 +322,6 @@ bun run typecheck && bun run lint && bun run format
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The native binaries include third-party code under MIT, BSD, ISC, Zlib
+and MPL-2.0 licenses, listed in [LICENSE.third-party.txt](LICENSE.third-party.txt). After changing a
+crate, run `bun run licenses` to update it.

@@ -29,6 +29,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: bun run lint
       - run: bun run typecheck
+      - run: node scripts/licenses.mjs --check
       - uses: actions/cache@v6
         with:
           path: vendor
@@ -167,6 +168,8 @@ jobs:
       # One npm package per platform, listed as optional dependencies of the main package.
       - run: bunx napi create-npm-dirs
       - run: bunx napi artifacts --output-dir artifacts --npm-dir npm
+      # The binaries contain third-party code whose licenses must travel with them.
+      - run: for dir in npm/*/; do cp LICENSE LICENSE.third-party.txt "$dir"; done
       # Trusted publishing: npm accepts this workflow's OIDC token, so no npm secret is stored.
       # Each of the nine packages names this repository, ci.yml and the npm environment.
       - name: Publish to npm
