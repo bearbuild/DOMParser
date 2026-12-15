@@ -215,8 +215,17 @@ fn locate(id: u32) -> (usize, usize) {
 
 impl Doc {
     pub fn new(is_html: bool) -> Doc {
-        let mut d =
-            Doc { chunks: Vec::new(), len: 0, free: Vec::new(), data: Vec::new(), arena: Arena { blocks: Vec::new() }, is_html, quirks: 0, revision: 0, ids: None };
+        let mut d = Doc {
+            chunks: Vec::new(),
+            len: 0,
+            free: Vec::new(),
+            data: Vec::new(),
+            arena: Arena { blocks: Vec::new() },
+            is_html,
+            quirks: 0,
+            revision: 0,
+            ids: None,
+        };
         d.alloc(0, 0, NodeData::None);
         let doc = d.alloc(DOCUMENT, 0, NodeData::None);
         debug_assert_eq!(doc, DOC_NODE);
