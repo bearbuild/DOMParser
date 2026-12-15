@@ -1,6 +1,6 @@
 {
   "name": "@bearbuild/domparser",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Spec-compliant DOMParser, DOM, selectors, XPath and XMLSerializer for Bun and Node, backed by Rust",
   "license": "MIT",
   "type": "module",
@@ -25,6 +25,7 @@
     "format": "prettier --write \"lib/**/*.ts\" \"test/**/*.ts\" \"bench/*.ts\" && cargo fmt --all",
     "typecheck": "tsc --noEmit",
     "lint": "cargo clippy --all --release -- -D warnings",
+    "licenses": "node scripts/licenses.mjs",
     "test": "bun test && cargo test --release -p domparser-core",
     "test:wpt": "bun test/wpt/run.ts",
     "bench": "bun bench/bench.ts",
