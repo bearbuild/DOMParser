@@ -3,7 +3,9 @@
 //
 //   bun bench/bench.ts [megabytes=20] [library...]
 
-import { DOMParser as Ours, XMLSerializer as OurSerializer } from "../lib/index.ts";
+import { DOMParser as Ours, XMLSerializer as OurSerializer, XPathResult } from "../lib/index.ts";
+
+const XPATH = "//*[local-name()='g'][contains(@class,'wall')]/*[@stroke]";
 
 const megabytes = Number(process.argv[2] ?? 20);
 const only = process.argv.slice(3);
@@ -38,6 +40,8 @@ interface El {
 }
 interface Library {
   name: string;
+  /** Counts the nodes an XPath expression selects, by whatever means the library has. */
+  xpath?(source: string, expression: string): Promise<number> | number;
   parse(source: string): Promise<Doc> | Doc;
   serialize(doc: Doc): string;
 }
@@ -47,6 +51,10 @@ const libraries: Library[] = [
     name: "domparser (this package)",
     parse: (s) => new Ours().parseFromString(s, "image/svg+xml") as unknown as Doc,
     serialize: (d) => new OurSerializer().serializeToString(d as never),
+    xpath: (s, e) => {
+      const doc = new Ours().parseFromString(s, "image/svg+xml");
+      return (doc.evaluate(e, doc, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null) as XPathResult).snapshotLength;
+    },
   },
   {
     name: "linkedom",
@@ -57,6 +65,11 @@ const libraries: Library[] = [
     name: "@xmldom/xmldom",
     parse: async (s) => new (await import("@xmldom/xmldom")).DOMParser().parseFromString(s, "image/svg+xml") as unknown as Doc,
     serialize: (d) => String(d),
+    // xmldom has no query API of its own; the xpath package is its usual companion.
+    xpath: async (s, e) => {
+      const doc = new (await import("@xmldom/xmldom")).DOMParser().parseFromString(s, "image/svg+xml");
+      return ((await import("xpath")).select(e, doc as never) as unknown[]).length;
+    },
   },
   {
     name: "happy-dom",
@@ -85,21 +98,31 @@ function walk(node: El): number {
   return count;
 }
 
-async function time<T>(f: () => T | Promise<T>): Promise<[number, T]> {
+/** Milliseconds and result, or NaN when the library does not implement the operation. */
+async function time<T>(f: () => T | Promise<T>): Promise<[number, T | undefined]> {
   const start = performance.now();
-  const value = await f();
-  return [performance.now() - start, value];
+  try {
+    const value = await f();
+    return [performance.now() - start, value];
+  } catch {
+    return [Number.NaN, undefined];
+  }
 }
 
 const source = generate(megabytes * 1e6);
+const small = generate(1e6);
 console.log(`Input: ${(source.length / 1e6).toFixed(1)} MB SVG\n`);
-const rows: string[][] = [["library", "parse", "getElementsByTagName", "querySelectorAll", "walk tree", "getAttribute x all", "serialize", "heap"]];
+const rows: string[][] = [
+  ["library", "parse", "getElementsByTagName", "querySelectorAll", "walk tree", "getAttribute x all", "parse + XPath, 1 MB", "serialize", "heap"],
+];
 for (const lib of libraries) {
   if (only.length > 0 && !only.some((o) => lib.name.includes(o))) continue;
   try {
     Bun.gc(true);
     const before = process.memoryUsage().rss;
-    const [parse, doc] = await time(() => lib.parse(source));
+    const start = performance.now();
+    const doc = await lib.parse(source);
+    const parse = performance.now() - start;
     const [byTag, paths] = await time(() => {
       const list = doc.getElementsByTagName("path");
       return list.length;
@@ -113,8 +136,14 @@ for (const lib of libraries) {
       return n;
     });
     const [serialize, out] = await time(() => lib.serialize(doc).length);
+    // On its own 1 MB document: the xpath package over xmldom is quadratic, and takes hours at 20 MB.
+    const [, warm] = await time(() => lib.xpath?.("<svg/>", XPATH));
+    const [xpath, selected] = await time(() => {
+      if (lib.xpath === undefined || warm === undefined) throw new Error("no XPath");
+      return lib.xpath(small, XPATH);
+    });
     const rss = process.memoryUsage().rss - before;
-    const ms = (n: number) => `${n.toFixed(0)} ms`;
+    const ms = (n: number) => (Number.isNaN(n) ? "n/a" : `${n.toFixed(0)} ms`);
     rows.push([
       lib.name,
       ms(parse),
@@ -122,7 +151,8 @@ for (const lib of libraries) {
       `${ms(query)} (${matched})`,
       `${ms(walked)} (${nodes})`,
       ms(attrs),
-      `${ms(serialize)} (${(out / 1e6).toFixed(1)} MB)`,
+      `${ms(xpath)} (${selected})`,
+      `${ms(serialize)} (${((out ?? 0) / 1e6).toFixed(1)} MB)`,
       `${(rss / 1e6).toFixed(0)} MB`,
     ]);
   } catch (e) {

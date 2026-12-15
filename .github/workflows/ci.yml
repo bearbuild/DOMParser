@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: cargo fmt --all --check
+      - run: bun run lint
+      - run: bun run typecheck
+      - uses: actions/cache@v4
+        with:
+          path: vendor
+          key: suites-${{ hashFiles('scripts/fetch-suites.sh') }}
+      - run: bun run fetch-suites
+      - run: bun run test
+      - run: bun run test:wpt
+      - name: Node smoke test
+        run: node --input-type=module -e "import { DOMParser } from './dist/index.js'; const d = new DOMParser().parseFromString('<a><b/></a>', 'text/xml'); if (d.querySelector('b') === null) process.exit(1)"
+
+  build:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest, flags: --use-napi-cross }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-latest, flags: --use-napi-cross }
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, flags: -x }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-latest, flags: -x }
+          - { target: x86_64-apple-darwin, os: macos-latest, flags: "" }
+          - { target: aarch64-apple-darwin, os: macos-latest, flags: "" }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, flags: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - uses: mlugg/setup-zig@v2
+        if: contains(matrix.target, 'musl')
+      - run: cargo install cargo-zigbuild
+        if: contains(matrix.target, 'musl')
+      - run: bun install --frozen-lockfile
+      - run: bunx napi build --platform --release --target ${{ matrix.target }} ${{ matrix.flags }} --output-dir native --js binding.cjs --dts binding.d.cts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bindings-${{ matrix.target }}
+          path: native/*.node
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: dtolnay/rust-toolchain@stable
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      # One npm package per platform, listed as optional dependencies of the main package.
+      - run: bunx napi create-npm-dirs
+      - run: bunx napi artifacts --output-dir artifacts --npm-dir npm
+      - run: bunx napi prepublish -t npm --no-gh-release
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

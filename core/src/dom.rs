@@ -9,6 +9,7 @@
 //! Node id 0 is the null sentinel and id 1 is the document node.
 
 use crate::atoms::{self, Atom};
+use rustc_hash::FxHashMap;
 use std::ptr::NonNull;
 
 pub const ELEMENT: u32 = 1;
@@ -199,6 +200,10 @@ pub struct Doc {
     pub is_html: bool,
     /// 0 = no quirks, 1 = quirks, 2 = limited quirks.
     pub quirks: u8,
+    /// Counts changes to the tree or to attributes: what derived indexes are checked against.
+    revision: u64,
+    /// Elements in the document tree by `id`, as of `revision`. Built on the first lookup.
+    ids: Option<(u64, FxHashMap<Box<str>, u32>)>,
 }
 
 #[inline]
@@ -211,7 +216,7 @@ fn locate(id: u32) -> (usize, usize) {
 impl Doc {
     pub fn new(is_html: bool) -> Doc {
         let mut d =
-            Doc { chunks: Vec::new(), len: 0, free: Vec::new(), data: Vec::new(), arena: Arena { blocks: Vec::new() }, is_html, quirks: 0 };
+            Doc { chunks: Vec::new(), len: 0, free: Vec::new(), data: Vec::new(), arena: Arena { blocks: Vec::new() }, is_html, quirks: 0, revision: 0, ids: None };
         d.alloc(0, 0, NodeData::None);
         let doc = d.alloc(DOCUMENT, 0, NodeData::None);
         debug_assert_eq!(doc, DOC_NODE);
@@ -342,6 +347,7 @@ impl Doc {
     /// Links a detached `child` under `parent`, before `before` (0 appends).
     pub fn insert_before(&mut self, parent: u32, child: u32, before: u32) {
         debug_assert_eq!(self.node(child).parent, 0);
+        self.revision += 1;
         let prev = if before == 0 { self.node(parent).last_child } else { self.node(before).prev };
         {
             let c = self.node_mut(child);
@@ -371,6 +377,7 @@ impl Doc {
         if n.parent == 0 {
             return;
         }
+        self.revision += 1;
         if n.prev == 0 {
             self.node_mut(n.parent).first_child = n.next;
         } else {
@@ -484,6 +491,7 @@ impl Doc {
     }
 
     pub fn attrs_mut(&mut self, el: u32) -> &mut Vec<Attr> {
+        self.revision += 1;
         match &mut self.data[el as usize] {
             NodeData::Element(a) => a,
             _ => panic!("node {el} is not an element"),
@@ -777,8 +785,31 @@ pub fn nodes_equal(a: &Doc, x: u32, b: &Doc, y: u32) -> bool {
 }
 
 impl Doc {
-    /// First descendant element of `root` whose `id` attribute is `id`, or 0.
-    pub fn element_by_id(&self, root: u32, id: &str) -> u32 {
+    /// First descendant element of `root` whose `id` attribute is `id`, or 0. Lookups from
+    /// the document node go through an index that is rebuilt after the document changes.
+    pub fn element_by_id(&mut self, root: u32, id: &str) -> u32 {
+        if root != DOC_NODE {
+            return self.scan_for_id(root, id);
+        }
+        if !self.ids.as_ref().is_some_and(|(revision, _)| *revision == self.revision) {
+            let mut map: FxHashMap<Box<str>, u32> = FxHashMap::default();
+            let mut n = self.node(DOC_NODE).first_child;
+            while n != 0 {
+                if self.kind(n) == ELEMENT {
+                    if let Some(value) = self.attr(n, atoms::A_ID) {
+                        if !value.is_empty() && !map.contains_key(value) {
+                            map.insert(value.into(), n);
+                        }
+                    }
+                }
+                n = self.next_preorder(n, DOC_NODE);
+            }
+            self.ids = Some((self.revision, map));
+        }
+        self.ids.as_ref().and_then(|(_, map)| map.get(id).copied()).unwrap_or(0)
+    }
+
+    fn scan_for_id(&self, root: u32, id: &str) -> u32 {
         let mut n = self.node(root).first_child;
         while n != 0 {
             if self.kind(n) == ELEMENT && self.attr(n, atoms::A_ID) == Some(id) {

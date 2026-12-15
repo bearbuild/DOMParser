@@ -99,7 +99,7 @@ function canonical(node: Node): string {
       return Array.from(node.childNodes, canonical).join("");
     case 1: {
       const el = node as Element;
-      const attrs = el.getAttributeNames().sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      const attrs = Array.from(el.attributes, (a) => a.name).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
       return `<${el.tagName}${attrs.map((a) => ` ${a}="${esc(el.getAttribute(a)!)}"`).join("")}>${Array.from(el.childNodes, canonical).join("")}</${el.tagName}>`;
     }
     case 3:
@@ -128,7 +128,11 @@ async function readXml(file: string): Promise<string> {
   }
 }
 
-export async function runCase(c: Case): Promise<Outcome> {
+/** The parser under test: anything with a DOMParser-shaped `parseFromString`. */
+export type Parse = (source: string) => Document;
+const ours: Parse = (source) => new DOMParser().parseFromString(source, "application/xml");
+
+export async function runCase(c: Case, parse: Parse = ours): Promise<Outcome> {
   let source: string;
   try {
     source = await readXml(path.join(XMLCONF, c.file));
@@ -136,8 +140,15 @@ export async function runCase(c: Case): Promise<Outcome> {
     // Undecodable bytes never reach DOMParser: the decoder fails first. Not this parser's case.
     return { id: c.id, ok: c.type === "not-wf", detail: `undecodable input: ${(e as Error).message}` };
   }
-  const doc: Document = new DOMParser().parseFromString(source, "application/xml");
-  const error = doc.documentElement?.localName === "parsererror" ? (doc.documentElement.firstChild?.nodeValue ?? "error") : null;
+  let doc: Document;
+  let error: string | null;
+  try {
+    doc = parse(source);
+    error = doc.documentElement?.localName === "parsererror" ? (doc.documentElement.firstChild?.nodeValue ?? "error") : null;
+  } catch (e) {
+    // Some parsers report a fatal error by throwing.
+    return { id: c.id, ok: c.type === "not-wf", detail: `threw: ${(e as Error).message.split("\n")[0]}` };
+  }
   if (c.type === "not-wf") {
     // With ENTITIES other than "none" the error may sit in an external entity, which a browser
     // never loads and so cannot see. Accepting those documents is correct here.

@@ -6,6 +6,7 @@
     "@xmldom/xmldom": "latest",
     "happy-dom": "latest",
     "jsdom": "latest",
-    "linkedom": "latest"
+    "linkedom": "latest",
+    "xpath": "^0.1.0"
   }
 }
