@@ -89,6 +89,29 @@ harness.add_completion_callback((tests, status) => {
 Object.assign(g, globals);
 g.EventTarget = Object.getPrototypeOf(globals.Node);
 
+// The package's nodes accept listeners and never fire them. Test pages wait for load events
+// on documents and frames, so the harness records listeners itself and fires those two events.
+type Listener = ((event: Event) => void) | { handleEvent(event: Event): void };
+const listeners = new WeakMap<object, { type: string; callback: Listener }[]>();
+const nodeEvents = (g.EventTarget as { prototype: Record<string, unknown> }).prototype;
+nodeEvents.addEventListener = function (this: object, type: string, callback: Listener | null) {
+  if (callback === null || callback === undefined) return;
+  const list = listeners.get(this) ?? [];
+  listeners.set(this, list);
+  if (!list.some((l) => l.type === type && l.callback === callback)) list.push({ type, callback });
+};
+nodeEvents.removeEventListener = function (this: object, type: string, callback: Listener | null) {
+  const list = listeners.get(this);
+  const i = list?.findIndex((l) => l.type === type && l.callback === callback) ?? -1;
+  if (i >= 0) list!.splice(i, 1);
+};
+function fire(target: object, event: Event): void {
+  for (const l of (listeners.get(target) ?? []).filter((l) => l.type === event.type)) {
+    if (typeof l.callback === "function") l.callback.call(target, event);
+    else l.callback.handleEvent(event);
+  }
+}
+
 const scripts: { code: string; name: string }[] = [];
 let doc: Document;
 if (/\.(any|window)\.js$/.test(rel)) {
@@ -293,7 +316,7 @@ function loadFrames(): void {
     try {
       if (typeof handler === "function") handler.call(frame, event);
       else if (frame.hasAttribute("onload")) vm.runInThisContext(frame.getAttribute("onload")!);
-      frame.dispatchEvent(event);
+      fire(frame, event);
     } catch (e) {
       out.status = "ERROR";
       out.message = `iframe onload: ${(e as Error)?.stack ?? e}`;
@@ -330,7 +353,7 @@ for (const s of scripts) {
 
 loadFrames();
 for (const delay of [0, 1, 5, 20, 60, 150]) setTimeout(loadFrames, delay);
-doc.dispatchEvent(new Event("DOMContentLoaded"));
+fire(doc, new Event("DOMContentLoaded"));
 (globalThis as unknown as EventTarget).dispatchEvent(new Event("load"));
 if (typeof g.onload === "function") (g.onload as (e: Event) => void)(new Event("load"));
 if (out.status === "ERROR") {

@@ -42,7 +42,7 @@ export const SKIP: Record<string, string> = {
   "dom/nodes/Node-cloneNode-external-stylesheet-no-bc.sub.html": BROWSING_CONTEXT,
   "dom/nodes/aria-": "ARIA reflection (ariaLabelledByElements and friends) is not implemented",
   "dom/nodes/query-target-in-load-event": BROWSING_CONTEXT,
-  "dom/nodes/Document-createEvent": "DOM events are out of scope: nodes are not event targets in a tree here",
+  "dom/nodes/Document-createEvent": "No events: listeners can be attached and are never called, and there is no dispatchEvent",
   "dom/nodes/DOMImplementation-createHTMLDocument-with-null-browsing-context-crash.html": BROWSING_CONTEXT,
   "domparsing/DOMParser-parseFromString-url": BROWSING_CONTEXT,
   "domparsing/DOMParser-parseFromString-encoding.html": "Byte encodings do not apply: input is always a JavaScript string",

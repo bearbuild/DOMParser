@@ -153,8 +153,8 @@ There is no window, no layout, no network and no script execution. Specifically:
 - No browsing context. `document.defaultView` is null; nothing is fetched; `<script>`
   elements are inert; there are no iframes.
 - No shadow DOM, custom elements or `MutationObserver`.
-- Events are minimal. Nodes have `addEventListener` and `dispatchEvent`, and listeners on
-  the target fire, but events do not propagate through the tree.
+- No events. `addEventListener` and `removeEventListener` exist so that browser code which
+  attaches listeners in passing still runs, but they do nothing, and there is no `dispatchEvent`.
 - HTML element interfaces are shallow. They exist for `instanceof` and reflect common
   attributes; there are no form controls, table APIs or constraint validation.
 - `element.style` is the `style` attribute, parsed into declarations. There is no cascade
