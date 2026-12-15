@@ -170,6 +170,36 @@ Why it is fast:
 - Whole-tree work (selectors, XPath, serialization, `textContent`, `getElementById`) runs
   natively in one call.
 
+## Compared with Chromium
+
+The same operations run inside headless Chromium 156 with its own `DOMParser`, on the same
+machine and the same generated SVG. `CHROMIUM=/path/to/chrome bun bench/chromium.ts` reproduces it.
+
+| 20 MB SVG | this package (Bun) | Chromium | |
+| --- | --- | --- | --- |
+| parse as `application/xml` | 120 ms | 1,376 ms | 11x faster |
+| parse as `image/svg+xml` | 118 ms | 1,484 ms | 13x faster |
+| serialize | 50 ms | 240 ms | 5x faster |
+| XPath, 18,000 results | 17 ms | 39 ms | 2x faster |
+| walk every node | 32 ms | 48 ms | 1.5x faster |
+| `setAttribute` on 55,000 elements | 28 ms | 24 ms | about even |
+| `querySelectorAll`, 18,000 results | 27 ms | 19 ms | 1.4x slower |
+| `getElementById` x 10,000 | 12 ms | 7 ms | 1.7x slower |
+| `getElementsByTagName`, 55,000 results | 18 ms | 6 ms | 3x slower |
+| `getAttribute` on 110,000 elements | 35 ms | 11 ms | 3x slower |
+
+At 100 MB the picture is the same: 0.6 s to parse against 6.9 s, 0.2 s to serialize against 1.0 s.
+
+Where Chromium wins, it is by a native call's worth per operation: reading an attribute
+crosses from JavaScript into Rust and copies a string, which costs about 130 ns here and is
+all but free inside a browser, where the DOM is part of the engine. Where this package wins,
+it is on the work that happens in one call: parsing builds a compact tree with no per-node
+objects, where a browser builds a full element (style, layout and event machinery included)
+for every node.
+
+Each row is one cold run, so small differences are noise. The first `getElementById` builds
+the index (about 80 ms on the 100 MB document); lookups after that are constant time.
+
 ## Compared with @xmldom/xmldom
 
 [`@xmldom/xmldom`](https://www.npmjs.com/package/@xmldom/xmldom) is the usual pure-JavaScript

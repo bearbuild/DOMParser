@@ -7,6 +7,7 @@
     "happy-dom": "latest",
     "jsdom": "latest",
     "linkedom": "latest",
+    "playwright-core": "1.65.1",
     "xpath": "^0.1.0"
   }
 }
