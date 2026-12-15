@@ -1,5 +1,5 @@
-// The same operations as bench.ts, run inside headless Chromium with its own DOMParser, next
-// to this package on the same machine and the same generated document.
+// One set of operations, run by one function, against three implementations on the same
+// machine: this package and @xmldom/xmldom in Bun, and Chromium's own DOMParser in a page.
 //
 //   bun bench/chromium.ts [megabytes=20]
 
@@ -23,10 +23,15 @@ function run(target: number, Parser: typeof DOMParser, Serializer: typeof XMLSer
   const source = parts.join("");
 
   const out: Record<string, number> = {};
+  // NaN marks an operation the implementation does not have.
   const time = (name: string, f: () => unknown) => {
     const start = performance.now();
-    f();
-    out[name] = performance.now() - start;
+    try {
+      f();
+      out[name] = performance.now() - start;
+    } catch {
+      out[name] = Number.NaN;
+    }
   };
   let doc!: Document;
   // As generic XML first: Chromium builds full SVG elements for image/svg+xml, which costs it more.
@@ -51,9 +56,9 @@ function run(target: number, Parser: typeof DOMParser, Serializer: typeof XMLSer
     for (let i = 0; i < all.length; i++) if (all[i]!.getAttribute("class") !== null) n++;
     return n;
   });
-  time("getElementById x 10,000", () => {
+  time("getElementById x 100", () => {
     let n = 0;
-    for (let i = 0; i < 10000; i++) if (doc.getElementById(`layer-${i * 3}`) !== null) n++;
+    for (let i = 0; i < 100; i++) if (doc.getElementById(`layer-${i * 3}`) !== null) n++;
     return n;
   });
   time("XPath //svg:g[contains(@class,'wall')]/svg:path", () => {
@@ -68,24 +73,31 @@ function run(target: number, Parser: typeof DOMParser, Serializer: typeof XMLSer
   return out;
 }
 
-const ours = run(megabytes * 1e6, Ours as never, OurSerializer as never, OurXPathResult.ORDERED_NODE_SNAPSHOT_TYPE);
+const RUNS = 5;
+const bytes = megabytes * 1e6;
 
-// The Chromium that Playwright already installed on this machine, whatever its revision.
-const executablePath = process.env.CHROMIUM ?? undefined;
-const browser = await chromium.launch({ executablePath, args: ["--no-sandbox", "--js-flags=--max-old-space-size=8192"] });
+/** The median of each measurement over the runs. */
+function median(runs: Record<string, number>[]): Record<string, number> {
+  return Object.fromEntries(Object.keys(runs[0]!).map((key) => [key, runs.map((r) => r[key]!).sort((a, b) => a - b)[Math.floor(runs.length / 2)]!]));
+}
+
+const ours = median(Array.from({ length: RUNS }, () => run(bytes, Ours as never, OurSerializer as never, OurXPathResult.ORDERED_NODE_SNAPSHOT_TYPE)));
+
+const xmldom = await import("@xmldom/xmldom");
+const theirsJs = median(Array.from({ length: RUNS }, () => run(bytes, xmldom.DOMParser as never, xmldom.XMLSerializer as never, 7)));
+
+// CHROMIUM names the browser binary; without it Playwright looks for the one it installed.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? undefined, args: ["--no-sandbox", "--js-flags=--max-old-space-size=8192"] });
 const page = await browser.newPage();
 const version = browser.version();
-const theirs = (await page.evaluate(`(${run.toString()})(${megabytes * 1e6}, DOMParser, XMLSerializer, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE)`)) as Record<
-  string,
-  number
->;
+const expression = `(${run.toString()})(${bytes}, DOMParser, XMLSerializer, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE)`;
+const chromiumRuns: Record<string, number>[] = [];
+for (let i = 0; i < RUNS; i++) chromiumRuns.push((await page.evaluate(expression)) as Record<string, number>);
+const theirs = median(chromiumRuns);
 await browser.close();
 
-console.log(`${megabytes} MB SVG. Bun ${Bun.version} with this package, against Chromium ${version}.\n`);
+console.log(`Median of ${RUNS} runs on a ${megabytes} MB SVG. Bun ${Bun.version} (this package, @xmldom/xmldom), Chromium ${version}.\n`);
+const ms = (n: number) => (Number.isNaN(n) ? "n/a" : `${n.toFixed(0)} ms`).padStart(12);
 const width = Math.max(...Object.keys(ours).map((k) => k.length));
-console.log(`${"".padEnd(width)}  ${"this package".padStart(12)}  ${"Chromium".padStart(10)}  ratio`);
-for (const key of Object.keys(ours)) {
-  const a = ours[key]!;
-  const b = theirs[key]!;
-  console.log(`${key.padEnd(width)}  ${`${a.toFixed(0)} ms`.padStart(12)}  ${`${b.toFixed(0)} ms`.padStart(10)}  ${(a / b).toFixed(2)}x`);
-}
+console.log(`${"".padEnd(width)}  ${"this package".padStart(12)}  ${"Chromium".padStart(12)}  ${"xmldom".padStart(12)}`);
+for (const key of Object.keys(ours)) console.log(`${key.padEnd(width)}  ${ms(ours[key]!)}  ${ms(theirs[key]!)}  ${ms(theirsJs[key]!)}`);

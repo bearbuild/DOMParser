@@ -157,6 +157,29 @@ function defineIdGlobals(scope: object, d: Document): void {
   }
 }
 
+// Tests fetch fixtures with XMLHttpRequest. Enough of it to read a file beside the test:
+// the response text, and for XML the parsed document.
+g.XMLHttpRequest = class {
+  responseText = "";
+  responseXML: Document | null = null;
+  status = 0;
+  readyState = 0;
+  onload: ((event: object) => void) | null = null;
+  #target = "";
+  open(_method: string, target: string): void {
+    this.#target = resolve(target);
+  }
+  send(): void {
+    setTimeout(() => {
+      this.responseText = fs.readFileSync(this.#target, "utf8");
+      if (/\.(xml|xhtml|xht|svg)$/.test(this.#target)) this.responseXML = new DOMParser().parseFromString(this.responseText, "application/xml");
+      this.status = 200;
+      this.readyState = 4;
+      this.onload?.({ target: this });
+    }, 0);
+  }
+};
+
 // ---- iframe emulation ----
 // Many tests load a fixture through an iframe and only use its contentDocument. That needs no
 // browsing context to emulate: parse the file, hand back the document, fire load.
@@ -314,4 +337,5 @@ if (out.status === "ERROR") {
   // Report whatever subtests completed alongside the harness error.
   setTimeout(finish, 50);
 }
-harness.done();
+// A test that sets explicit_done finishes itself, typically after something asynchronous.
+if (!scripts.some((s) => /explicit_done\s*:\s*true/.test(s.code))) harness.done();

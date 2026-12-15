@@ -1,7 +1,6 @@
 # @bearbuild/domparser
 
-`DOMParser`, and the DOM it returns, for Bun and Node. The engine is Rust; the API is the one
-browsers ship, checked against the same test suites browsers are checked against.
+A W3C-compliant `DOMParser` library for server-side JavaScript environments (Bun and Node).
 
 ```ts
 import { DOMParser, XMLSerializer } from "@bearbuild/domparser";
@@ -16,9 +15,31 @@ doc.getElementById("title-block")?.remove();
 const out = new XMLSerializer().serializeToString(doc);
 ```
 
-It exists so that code written for the browser's XML and SVG APIs (and models trained on that
-code) runs unchanged on a server, on documents large enough that a JavaScript DOM is too slow
-or too big. A 20 MB SVG parses in about 120 ms.
+It is a binding. The parsing is done by existing Rust libraries (uppsala for XML, html5ever
+for HTML, Servo's selectors for CSS selectors). This package puts the standard DOM API in
+front of them and loads as a native addon.
+
+The code in this repository was written by an LLM (Claude), working from a brief and against
+public test suites. Nobody wrote it by hand. The test results below are the evidence for
+whether it works, and you should weigh it accordingly.
+
+## Why
+
+We work with a lot of SVG: overlays on drawings, and drawings exported from DWG. Those files
+get large, and we wanted to read and edit them from Bun with the API everyone already knows.
+Bun has no `DOMParser`, and the JavaScript implementations get slow and memory-hungry at tens
+of megabytes.
+
+The same need shows up anywhere a model works with markup:
+
+- Models have seen a great deal of browser DOM code. If the runtime has the same API, the
+  code they write for it tends to run.
+- Crawling. Parse a page, pull out the parts you want with a selector, drop the rest.
+- Tool results. Sending a model a whole document costs tokens and attention. A tool that
+  runs a selector or an XPath query and returns the matching nodes sends much less, and what
+  it sends is structured.
+- SVG and other XML that a model edits and writes back. Edits go through the tree, so the
+  output stays well-formed.
 
 ## Install
 
@@ -26,7 +47,9 @@ or too big. A 20 MB SVG parses in about 120 ms.
 bun add @bearbuild/domparser    # or: npm install @bearbuild/domparser
 ```
 
-Prebuilt binaries are selected per platform at install time. Nothing is compiled on install.
+It is not on npm yet. Prebuilt binaries for Linux (glibc and musl), macOS and Windows, on x64
+and arm64, are attached to the [GitHub releases](https://github.com/bearbuild/DOMParser/releases).
+Once published, the right one is picked at install time and nothing is compiled.
 
 To make the interfaces global, as they are in a browser:
 
@@ -44,7 +67,7 @@ import { globals } from "@bearbuild/domparser";
 Object.assign(globalThis, globals);
 ```
 
-## What you get
+## API
 
 Parsing and serializing
 
@@ -123,126 +146,22 @@ const error = doc.querySelector("parsererror");
 if (error) throw new Error(error.textContent!);
 ```
 
-## Conformance
-
-| Suite | Result | What it covers |
-| --- | --- | --- |
-| [web-platform-tests](https://github.com/web-platform-tests/wpt): `dom/nodes`, `dom/ranges`, `dom/traversal`, `dom/collections`, `dom/lists`, `domparsing`, `domxpath` | 60,352 of 60,448 subtests (99.84%) in 389 files | The DOM, parsing and serialization, XPath |
-| [W3C XML Conformance Test Suite](https://www.w3.org/XML/Test/) (xmlts20130923) | 1,481 of 1,485 applicable cases | Well-formedness, namespaces, internal DTD subsets |
-| html5lib tree-construction tests (as carried by WPT) | 1,855 of 1,959 | The HTML parsing algorithm |
-
-Every failure is listed with its cause: `test/wpt/scope.ts` for the web-platform-tests, and the
-`*.expected-failures.json` files beside the other two runners. The test run fails if a case
-starts failing, if an expected failure starts passing, or if a failure has no written reason.
-
-What is out of scope, and so not run (265 WPT files), is listed with reasons in the same file.
-In short: this is a DOM, not a browser. See [Differences from a browser](#differences-from-a-browser).
-
-The four XML cases that do not pass are documents that are well-formed XML 1.0 but not
-namespace-well-formed (which a namespace-aware parser must reject, as browsers do), and one
-whose expected output includes a processing instruction from inside the DTD. The html5lib
-misses are recent additions to the HTML Standard that html5ever has not picked up yet
-(processing instructions in HTML, `<search>`, customizable `<select>`).
-
-## Performance
-
-A generated 20 MB SVG (661,000 nodes), Bun 1.4 on a Ryzen AI Max+ 395. `bun run bench` reproduces it.
-
-| | parse | `getElementsByTagName` | `querySelectorAll` | walk every node | serialize | memory |
-| --- | --- | --- | --- | --- | --- | --- |
-| **@bearbuild/domparser** | **116 ms** | 15 ms | 22 ms | 33 ms | **43 ms** | **196 MB** |
-| linkedom | 1,011 ms | 42 ms | 63 ms | 28 ms | 372 ms | 706 MB |
-| @xmldom/xmldom | 1,442 ms | 247 ms | not implemented | 83 ms | 575 ms | 1,659 MB |
-| happy-dom | 3,199 ms | 299 ms | 2,896 ms | 919 ms | 1,074 ms | 4,194 MB |
-
-jsdom does not load under Bun and is not in the table.
-
-A 100 MB SVG (3.3 million nodes) parses in about 0.6 s and holds about 750 MB.
-
-Why it is fast:
-
-- The tree lives in Rust, in flat arrays. Parsing allocates almost nothing per node:
-  attribute values and text go into one arena per document.
-- JavaScript reads tree structure (parent, children, siblings, node type, names) directly out
-  of that memory through typed arrays, so `firstChild`, `nextSibling`, `children` and friends
-  never cross into native code. A property read costs about 15 ns.
-- Wrapper objects are created only for nodes JavaScript actually touches.
-- Whole-tree work (selectors, XPath, serialization, `textContent`, `getElementById`) runs
-  natively in one call.
-
-## Compared with Chromium
-
-The same operations run inside headless Chromium 156 with its own `DOMParser`, on the same
-machine and the same generated SVG. `CHROMIUM=/path/to/chrome bun bench/chromium.ts` reproduces it.
-
-| 20 MB SVG | this package (Bun) | Chromium | |
-| --- | --- | --- | --- |
-| parse as `application/xml` | 120 ms | 1,376 ms | 11x faster |
-| parse as `image/svg+xml` | 118 ms | 1,484 ms | 13x faster |
-| serialize | 50 ms | 240 ms | 5x faster |
-| XPath, 18,000 results | 17 ms | 39 ms | 2x faster |
-| walk every node | 32 ms | 48 ms | 1.5x faster |
-| `setAttribute` on 55,000 elements | 28 ms | 24 ms | about even |
-| `querySelectorAll`, 18,000 results | 27 ms | 19 ms | 1.4x slower |
-| `getElementById` x 10,000 | 12 ms | 7 ms | 1.7x slower |
-| `getElementsByTagName`, 55,000 results | 18 ms | 6 ms | 3x slower |
-| `getAttribute` on 110,000 elements | 35 ms | 11 ms | 3x slower |
-
-At 100 MB the picture is the same: 0.6 s to parse against 6.9 s, 0.2 s to serialize against 1.0 s.
-
-Where Chromium wins, it is by a native call's worth per operation: reading an attribute
-crosses from JavaScript into Rust and copies a string, which costs about 130 ns here and is
-all but free inside a browser, where the DOM is part of the engine. Where this package wins,
-it is on the work that happens in one call: parsing builds a compact tree with no per-node
-objects, where a browser builds a full element (style, layout and event machinery included)
-for every node.
-
-Each row is one cold run, so small differences are noise. The first `getElementById` builds
-the index (about 80 ms on the 100 MB document); lookups after that are constant time.
-
-## Compared with @xmldom/xmldom
-
-[`@xmldom/xmldom`](https://www.npmjs.com/package/@xmldom/xmldom) is the usual pure-JavaScript
-choice for XML on a server, so it is the comparison that matters most.
-
-| | @bearbuild/domparser | @xmldom/xmldom 0.9 |
-| --- | --- | --- |
-| Parse 20 MB | 116 ms | 1,442 ms |
-| Memory for that document | 196 MB | 1,659 MB |
-| Serialize it | 43 ms | 575 ms |
-| Parse 1 MB and run one XPath query | 5 ms | 9,537 ms (with the `xpath` package; it is quadratic, 40 s at 2 MB) |
-| CSS selectors | `querySelector`, `querySelectorAll`, `matches`, `closest` | none |
-| XPath | built in (`document.evaluate`) | separate `xpath` package |
-| W3C XML conformance, same cases and criteria | 1,481 of 1,485 | 1,041 of 1,485 |
-| of which: malformed documents rejected | 921 of 921 | 776 of 921 |
-| of which: well-formed documents parsed to the right tree | 560 of 564 | 265 of 564 |
-| HTML parsing | the HTML Standard's algorithm (html5ever) | an approximation |
-| DOM coverage | DOM Standard: live collections, `Range`, `TreeWalker`, `classList`, `children`, `append`, `closest`, ... | DOM Level 2 core |
-| Runs without a native addon | no | yes |
-
-The conformance row counts any error xmldom reports as a rejection, which is the reading most
-favourable to it: by default it logs most well-formedness errors and returns a document
-anyway. `bun bench/conformance.ts` reproduces it.
-
-Where xmldom is the better fit: anywhere a native addon cannot load (browsers, edge runtimes
-without N-API), or for small documents where a dependency-free install matters more than speed.
-
-## Differences from a browser
+## What it does not do
 
 There is no window, no layout, no network and no script execution. Specifically:
 
-- **No browsing context.** `document.defaultView` is null; nothing is fetched; `<script>`
+- No browsing context. `document.defaultView` is null; nothing is fetched; `<script>`
   elements are inert; there are no iframes.
-- **No shadow DOM, custom elements or `MutationObserver`.**
-- **Events are minimal.** Nodes have `addEventListener` and `dispatchEvent`, and listeners on
+- No shadow DOM, custom elements or `MutationObserver`.
+- Events are minimal. Nodes have `addEventListener` and `dispatchEvent`, and listeners on
   the target fire, but events do not propagate through the tree.
-- **HTML element interfaces are shallow.** They exist for `instanceof` and reflect common
+- HTML element interfaces are shallow. They exist for `instanceof` and reflect common
   attributes; there are no form controls, table APIs or constraint validation.
-- **`element.style` is the `style` attribute**, parsed into declarations. There is no cascade
+- `element.style` is the `style` attribute, parsed into declarations. There is no cascade
   and no `getComputedStyle`.
-- **Template contents** belong to their template's document, not a separate inert one.
-- **Text is stored as UTF-8.** A lone UTF-16 surrogate written into the DOM reads back as U+FFFD.
-- **Removed nodes are freed with their document**, not individually. A long-lived document that
+- Template contents belong to their template's document, not a separate inert one.
+- Text is stored as UTF-8. A lone UTF-16 surrogate written into the DOM reads back as U+FFFD.
+- Removed nodes are freed with their document, not individually. A long-lived document that
   is edited heavily keeps the memory of what was removed until the document itself is collected.
 - XML only: external DTDs and external entities are never loaded (as in browsers). The internal
   DTD subset is honored: entities, attribute defaults, and the XHTML named character references.
@@ -252,29 +171,130 @@ is reachable, including inside a synchronous loop that never yields to the event
 
 ## How it is built
 
+Most of the work is done by other people's libraries:
+
+- [uppsala](https://github.com/kushaldas/uppsala) parses XML. It is fast and strict about
+  well-formedness, and its pull parser reports namespace declarations instead of dropping
+  them. The parse times below are mostly uppsala's.
+- [html5ever](https://github.com/servo/html5ever), from Servo, implements the HTML parsing
+  algorithm.
+- [selectors](https://github.com/servo/stylo), also from Servo, matches CSS selectors.
+- [napi-rs](https://napi.rs) makes the addon loadable in Bun and Node.
+
+What this repository adds is the layer between those and JavaScript:
+
+- A tree to parse into (`core/src/dom.rs`), stored as flat arrays so JavaScript can read
+  parent, child and sibling links through typed arrays without a native call.
+- The DOM's rules (what may be inserted where, which exception to throw, live collections,
+  ranges), written in TypeScript in `lib/`.
+- Serialization, an XPath 1.0 evaluator, and handling of the internal DTD subset (attribute
+  defaults and entities), which uppsala validates but does not apply.
+
+We also tried `xml` (the crate Chromium's Rust XML parser is built on), `xmloxide`,
+`roxmltree` and `quick-xml` for XML before settling on uppsala. `lol-html` does not fit
+because it rewrites a stream and never builds a tree.
+
 ```
-lib/     TypeScript: the DOM's semantics (validation, exceptions, live collections, Range)
-src/     Rust: the N-API surface, a low-level tree store
-core/    Rust: the arena DOM, parsers, serializers, selectors, XPath (no JavaScript dependency)
-test/    Unit tests and the three conformance runners
-bench/   The benchmark and the xmldom conformance comparison
+lib/     TypeScript: the DOM API
+src/     Rust: the N-API functions
+core/    Rust: the tree, the glue to the parsers, serializers, XPath
+test/    Unit tests and the conformance runners
+bench/   The benchmarks below
 ```
 
-The parsing itself is done by existing engines:
+`docs/architecture.md` has more detail.
 
-- **XML**: [uppsala](https://github.com/kushaldas/uppsala)'s pull parser. Compared on a 55 MB
-  SVG with `xml` (the crate behind Chromium's Rust XML parser), `xmloxide`, `roxmltree` and
-  `quick-xml`: it is the fastest of those that check well-formedness (about 10 times `xml`),
-  it rejects every not-well-formed document in the W3C suite whose error is in the document itself, and it reports namespace
-  declarations rather than discarding them. Its tokenizer validates the internal DTD subset
-  but applies none of it, so `core/src/dtd.rs` adds what browsers take from it.
-- **HTML**: [html5ever](https://github.com/servo/html5ever), Servo's implementation of the
-  HTML parsing algorithm.
-- **Selectors**: Servo's [selectors](https://github.com/servo/stylo) crate.
-- `lol-html` was considered and does not fit: it is a streaming rewriter that never builds a
-  tree, which is what `HTMLRewriter` wants and not what a DOM needs.
+## Benchmarks
 
-`docs/architecture.md` goes further.
+These are measurements from one machine, a handful of runs each. They are not a careful
+study. Run them yourself before relying on them.
+
+- AMD Ryzen AI Max+ 395, 94 GB RAM, Debian 13 under WSL2 (Linux 6.18)
+- Bun 1.4.5, running this package (0.1.0) and @xmldom/xmldom 0.9.12
+- Chromium 156.0.8078.4, headless, using its built-in `DOMParser`
+
+### Performance
+
+A generated 20 MB SVG with 661,000 nodes. Each number is the median of 5 runs. All three
+implementations run the same function (`bench/compare.ts`).
+
+| | this package | Chromium | xmldom |
+| --- | --- | --- | --- |
+| parse as `application/xml` | 126 ms | 1,274 ms | 1,131 ms |
+| parse as `image/svg+xml` | 100 ms | 1,248 ms | 1,114 ms |
+| serialize | 47 ms | 185 ms | 555 ms |
+| `getElementsByTagName`, 55,000 results | 5 ms | 6 ms | 297 ms |
+| `querySelectorAll`, 18,000 results | 23 ms | 19 ms | not available |
+| XPath, 18,000 results | 17 ms | 46 ms | not available |
+| walk every node with `firstChild`/`nextSibling` | 31 ms | 47 ms | 97 ms |
+| `getAttribute` on 110,000 elements | 31 ms | 10 ms | 325 ms |
+| `setAttribute` on 55,000 elements | 27 ms | 22 ms | not available |
+| `getElementById`, 100 lookups | 14 ms | under 1 ms | 6,034 ms |
+
+Notes:
+
+- xmldom has no selectors or XPath of its own. With the `xpath` package (0.1.0) on top, one
+  query took 9.5 s on a 1 MB document and 40 s on a 2 MB one. We did not wait for 20 MB.
+- The `setAttribute` row selects its elements with `querySelectorAll`, which is why xmldom
+  has no number there.
+- Our `getElementById` time is almost all the first lookup, which builds an index.
+- Memory was measured only in Bun, as growth in resident size after parsing: 196 MB for this
+  package and 1,659 MB for xmldom.
+- In a separate single run on a 100 MB SVG, this package parsed in 0.6 s and Chromium in 6.9 s.
+
+### Compliance
+
+Three public suites. The pass criteria are the same for every implementation.
+
+| | this package | Chromium | xmldom |
+| --- | --- | --- | --- |
+| [web-platform-tests](https://github.com/web-platform-tests/wpt), DOM directories: 66,774 subtests in 654 files | 61,376 | 63,461 | not run |
+| [W3C XML Conformance Test Suite](https://www.w3.org/XML/Test/): 1,485 cases | 1,481 | 1,192 | 1,041 |
+| html5lib tree construction: 1,959 cases | 1,855 | 1,941 | not run |
+
+Chromium passes more of the web-platform-tests and more of the HTML parsing tests. This
+package passes more of the XML suite.
+
+Notes:
+
+- The web-platform-tests directories are `dom/nodes`, `dom/ranges`, `dom/traversal`,
+  `dom/collections`, `dom/lists`, `domparsing` and `domxpath`, at the commit pinned in
+  `scripts/fetch-suites.sh`.
+- We do not run 264 of the 654 files, because they need things this package does not have
+  (see [What it does not do](#what-it-does-not-do)). They count as failures in the table.
+  On the 390 files we do run, this package passes 61,376 of 61,472 subtests and Chromium
+  61,422 of 61,521.
+- Chromium was run against a plain static file server, not the web-platform-tests server,
+  so a few of its failures are the setup's fault and not Chromium's. About 3,400 of the
+  subtests it fails are for streaming and sanitizer proposals in `domparsing`.
+- Our test harness is not a browser. It parses each test page with this package and runs its
+  scripts, and it fakes three things tests use as scaffolding: an iframe as a way to load a
+  second document, a selection holding one range, and `XMLHttpRequest` for a local file.
+- In the XML suite, a not-well-formed document must be rejected and a well-formed one must
+  parse to the tree the suite expects. Chromium accepted 274 of the 921 not-well-formed
+  documents and xmldom 145. xmldom logs most errors and returns a document anyway, so we
+  counted any error it reported as a rejection. The four cases this package fails are listed
+  with reasons in `test/conformance/xmlconf.expected-failures.json`.
+- The html5lib cases this package fails are recent changes to the HTML Standard that
+  html5ever does not implement yet.
+- xmldom has no harness for the web-platform-tests and does not implement the HTML parsing
+  algorithm, so those two were not run.
+- Every failure of ours is recorded with a cause, in `test/wpt/scope.ts` and the
+  `*.expected-failures.json` files. CI fails if that list changes.
+
+To reproduce:
+
+```sh
+bun run fetch-suites
+(cd bench && bun install)
+export CHROMIUM=/path/to/chrome
+
+bun bench/compare.ts 20              # performance
+bun test/wpt/run.ts                  # web-platform-tests, this package
+bun bench/chromium-wpt.ts out.json   # web-platform-tests, Chromium
+bun bench/chromium-conformance.ts    # XML and html5lib, Chromium
+bun bench/conformance.ts             # XML, this package and xmldom
+```
 
 ## Development
 
@@ -295,4 +315,4 @@ bun run typecheck && bun run lint && bun run format
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

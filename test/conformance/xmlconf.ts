@@ -112,7 +112,7 @@ function canonical(node: Node): string {
   }
 }
 
-async function readXml(file: string): Promise<string> {
+export async function readXml(file: string): Promise<string> {
   const bytes = new Uint8Array(await Bun.file(file).arrayBuffer());
   // DOMParser takes a string: decode as a browser's byte stream decoder would.
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);

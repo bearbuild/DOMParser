@@ -51,7 +51,6 @@ export const SKIP: Record<string, string> = {
   "domparsing/style_attribute_html.html": RENDERING,
   "domparsing/XMLSerializer-serializeToString-with-shadow": SHADOW,
   "domxpath/xpath-shadow-dom.html": SHADOW,
-  "domxpath/xml_xpath_runner.html": BROWSING_CONTEXT,
   "dom/ranges/Range-cloneContents-around-shadow": SHADOW,
   "dom/ranges/Range-cloneContents-in-ShadowRoot": SHADOW,
   "dom/ranges/Range-in-shadow-after-the-shadow-removed": SHADOW,

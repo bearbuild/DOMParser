@@ -17,7 +17,10 @@ const EXPECTATIONS = path.join(import.meta.dir, "expectations.json");
 const args = process.argv.slice(2);
 const update = args.includes("--update");
 const verbose = args.includes("-v");
-const filters = args.filter((a) => !a.startsWith("-"));
+// --json <file>: also write each file's pass and total counts, for comparing implementations.
+const jsonAt = args.indexOf("--json");
+const jsonOut = jsonAt >= 0 ? args[jsonAt + 1] : undefined;
+const filters = args.filter((a, i) => !a.startsWith("-") && i !== jsonAt + 1);
 
 interface Result {
   status: string;
@@ -122,6 +125,13 @@ for (const rel of runnable) {
     if (r.status !== "OK") console.log(`${rel}: harness ${r.status}: ${r.message}`);
     for (const t of failing) console.log(`${rel}: ${t.status} ${t.name}\n      ${(t.message ?? "").split("\n")[0]}`);
   }
+}
+
+if (jsonOut !== undefined) {
+  const perFile = Object.fromEntries(
+    runnable.map((rel) => [rel, { pass: results.get(rel)!.tests.filter((t) => t.status === "PASS").length, total: results.get(rel)!.tests.length }]),
+  );
+  await Bun.write(jsonOut, JSON.stringify({ files: perFile, skipped: selected.filter((f) => skipReason(f) !== undefined) }));
 }
 
 console.log("\nSubtests by directory (pass / total):");
