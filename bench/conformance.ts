@@ -7,7 +7,7 @@ import { DOMParser as XmldomParser } from "@xmldom/xmldom";
 import { type Parse, loadCases, runCase } from "../test/conformance/xmlconf.ts";
 
 const parsers: Record<string, Parse | undefined> = {
-  "domparser-native": undefined,
+  "@bearbuild/domparser": undefined,
   // xmldom reports most well-formedness errors to a callback and carries on. Counting any
   // reported error as a rejection is the reading most favourable to it.
   "@xmldom/xmldom": (source) => {

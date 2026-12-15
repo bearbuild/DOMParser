@@ -1,10 +1,10 @@
-# domparser-native
+# @bearbuild/domparser
 
 `DOMParser`, and the DOM it returns, for Bun and Node. The engine is Rust; the API is the one
 browsers ship, checked against the same test suites browsers are checked against.
 
 ```ts
-import { DOMParser, XMLSerializer } from "domparser-native";
+import { DOMParser, XMLSerializer } from "@bearbuild/domparser";
 
 const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
 
@@ -23,7 +23,7 @@ or too big. A 20 MB SVG parses in about 120 ms.
 ## Install
 
 ```sh
-bun add domparser-native    # or: npm install domparser-native
+bun add @bearbuild/domparser    # or: npm install @bearbuild/domparser
 ```
 
 Prebuilt binaries are selected per platform at install time. Nothing is compiled on install.
@@ -31,7 +31,7 @@ Prebuilt binaries are selected per platform at install time. Nothing is compiled
 To make the interfaces global, as they are in a browser:
 
 ```ts
-import "domparser-native/register";
+import "@bearbuild/domparser/register";
 
 const doc = new DOMParser().parseFromString("<a><b/></a>", "application/xml");
 doc.documentElement instanceof Element; // true
@@ -40,7 +40,7 @@ doc.documentElement instanceof Element; // true
 or pick the ones you want from `globals`:
 
 ```ts
-import { globals } from "domparser-native";
+import { globals } from "@bearbuild/domparser";
 Object.assign(globalThis, globals);
 ```
 
@@ -150,7 +150,7 @@ A generated 20 MB SVG (661,000 nodes), Bun 1.4 on a Ryzen AI Max+ 395. `bun run 
 
 | | parse | `getElementsByTagName` | `querySelectorAll` | walk every node | serialize | memory |
 | --- | --- | --- | --- | --- | --- | --- |
-| **domparser-native** | **116 ms** | 15 ms | 22 ms | 33 ms | **43 ms** | **196 MB** |
+| **@bearbuild/domparser** | **116 ms** | 15 ms | 22 ms | 33 ms | **43 ms** | **196 MB** |
 | linkedom | 1,011 ms | 42 ms | 63 ms | 28 ms | 372 ms | 706 MB |
 | @xmldom/xmldom | 1,442 ms | 247 ms | not implemented | 83 ms | 575 ms | 1,659 MB |
 | happy-dom | 3,199 ms | 299 ms | 2,896 ms | 919 ms | 1,074 ms | 4,194 MB |
@@ -175,7 +175,7 @@ Why it is fast:
 [`@xmldom/xmldom`](https://www.npmjs.com/package/@xmldom/xmldom) is the usual pure-JavaScript
 choice for XML on a server, so it is the comparison that matters most.
 
-| | domparser-native | @xmldom/xmldom 0.9 |
+| | @bearbuild/domparser | @xmldom/xmldom 0.9 |
 | --- | --- | --- |
 | Parse 20 MB | 116 ms | 1,442 ms |
 | Memory for that document | 196 MB | 1,659 MB |

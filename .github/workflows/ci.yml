@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -32,23 +33,33 @@ jobs:
       - run: bun run fetch-suites
       - run: bun run test
       - run: bun run test:wpt
-      - name: Node smoke test
-        run: node --input-type=module -e "import { DOMParser } from './dist/index.js'; const d = new DOMParser().parseFromString('<a><b/></a>', 'text/xml'); if (d.querySelector('b') === null) process.exit(1)"
+      - run: node scripts/smoke.mjs
+      # The JavaScript and the generated loader are the same on every platform.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: js
+          path: |
+            dist
+            native/binding.cjs
+            native/binding.d.cts
+          if-no-files-found: error
 
+  # One native binary per platform. Not on pull requests: macOS and Windows minutes are dear.
   build:
-    needs: test
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:
         include:
+          # Linux glibc builds link against glibc 2.17, so they load on old distributions.
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest, flags: --use-napi-cross }
           - { target: aarch64-unknown-linux-gnu, os: ubuntu-latest, flags: --use-napi-cross }
           - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, flags: -x }
           - { target: aarch64-unknown-linux-musl, os: ubuntu-latest, flags: -x }
-          - { target: x86_64-apple-darwin, os: macos-latest, flags: "" }
           - { target: aarch64-apple-darwin, os: macos-latest, flags: "" }
+          - { target: x86_64-apple-darwin, os: macos-latest, flags: "" }
           - { target: x86_64-pc-windows-msvc, os: windows-latest, flags: "" }
+          - { target: aarch64-pc-windows-msvc, os: windows-latest, flags: "" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -61,8 +72,10 @@ jobs:
           key: ${{ matrix.target }}
       - uses: mlugg/setup-zig@v2
         if: contains(matrix.target, 'musl')
-      - run: cargo install cargo-zigbuild
+      - uses: taiki-e/install-action@v2
         if: contains(matrix.target, 'musl')
+        with:
+          tool: cargo-zigbuild
       - run: bun install --frozen-lockfile
       - run: bunx napi build --platform --release --target ${{ matrix.target }} ${{ matrix.flags }} --output-dir native --js binding.cjs --dts binding.d.cts
       - uses: actions/upload-artifact@v4
@@ -71,11 +84,46 @@ jobs:
           path: native/*.node
           if-no-files-found: error
 
-  publish:
-    needs: build
+  # Each binary loaded and exercised on a machine of its own platform.
+  smoke:
+    needs: [test, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, image: "node:22-alpine" }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, image: "node:22-alpine" }
+          - { target: aarch64-apple-darwin, os: macos-latest }
+          - { target: x86_64-apple-darwin, os: macos-15-intel }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest }
+          - { target: aarch64-pc-windows-msvc, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: js
+      - uses: actions/download-artifact@v4
+        with:
+          name: bindings-${{ matrix.target }}
+          path: native
+      - uses: actions/setup-node@v4
+        if: ${{ !matrix.image }}
+        with:
+          node-version: 22
+      - run: node scripts/smoke.mjs
+        if: ${{ !matrix.image }}
+      - run: docker run --rm -v "${{ github.workspace }}:/work" -w /work ${{ matrix.image }} node scripts/smoke.mjs
+        if: ${{ matrix.image }}
+
+  release:
+    needs: smoke
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v4
@@ -84,16 +132,26 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - uses: dtolnay/rust-toolchain@stable
       - run: bun install --frozen-lockfile
-      - run: bun run build
       - uses: actions/download-artifact@v4
         with:
+          name: js
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bindings-*
           path: artifacts
+          merge-multiple: true
+      - name: GitHub release with the binaries
+        run: gh release create "${{ github.ref_name }}" artifacts/*.node --title "${{ github.ref_name }}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
       # One npm package per platform, listed as optional dependencies of the main package.
       - run: bunx napi create-npm-dirs
       - run: bunx napi artifacts --output-dir artifacts --npm-dir npm
-      - run: bunx napi prepublish -t npm --no-gh-release
-      - run: npm publish --access public --provenance
+      - name: Publish to npm
+        if: env.NODE_AUTH_TOKEN != ''
+        run: |
+          bunx napi prepublish -t npm --no-gh-release
+          npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

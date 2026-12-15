@@ -1,5 +1,5 @@
 {
-  "name": "domparser-native",
+  "name": "@bearbuild/domparser",
   "version": "0.1.0",
   "description": "Spec-compliant DOMParser, DOM, selectors, XPath and XMLSerializer for Bun and Node, backed by Rust",
   "license": "MIT",
@@ -12,9 +12,10 @@
       "aarch64-unknown-linux-gnu",
       "x86_64-unknown-linux-musl",
       "aarch64-unknown-linux-musl",
-      "x86_64-apple-darwin",
       "aarch64-apple-darwin",
-      "x86_64-pc-windows-msvc"
+      "x86_64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc"
     ]
   },
   "scripts": {
@@ -66,5 +67,14 @@
     "bun",
     "napi",
     "rust"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bearbuild/DOMParser.git"
+  },
+  "homepage": "https://github.com/bearbuild/DOMParser#readme",
+  "bugs": "https://github.com/bearbuild/DOMParser/issues",
+  "publishConfig": {
+    "access": "public"
+  }
 }

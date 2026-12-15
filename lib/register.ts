@@ -1,6 +1,6 @@
 // Installs every interface as a global, for code written against the browser's globals:
 //
-//   import "domparser-native/register";
+//   import "@bearbuild/domparser/register";
 //   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
 
 import { globals } from "./index.ts";
