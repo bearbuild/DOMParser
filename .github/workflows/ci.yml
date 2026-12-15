@@ -73,7 +73,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
-      - uses: mlugg/setup-zig@v2
+      # cargo-zigbuild finds Zig through this package, which the Zig project publishes.
+      - run: pip3 install --break-system-packages ziglang==0.17.1
         if: contains(matrix.target, 'musl')
       - uses: taiki-e/install-action@v2
         if: contains(matrix.target, 'musl')
