@@ -84,7 +84,7 @@ dependencies = [
 
 [[package]]
 name = "domparser"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "domparser-core",
  "napi",
@@ -94,7 +94,7 @@ dependencies = [
 
 [[package]]
 name = "domparser-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "cssparser",
  "html5ever",
