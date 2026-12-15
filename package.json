@@ -1,6 +1,6 @@
 {
   "name": "@bearbuild/domparser",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Spec-compliant DOMParser, DOM, selectors, XPath and XMLSerializer for Bun and Node, backed by Rust",
   "license": "MIT",
   "type": "module",

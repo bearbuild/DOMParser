@@ -130,7 +130,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24 # npm 11.5.1 or later, for trusted publishing
           registry-url: https://registry.npmjs.org
       - run: bun install --frozen-lockfile
       - uses: actions/download-artifact@v4
@@ -148,10 +148,14 @@ jobs:
       # One npm package per platform, listed as optional dependencies of the main package.
       - run: bunx napi create-npm-dirs
       - run: bunx napi artifacts --output-dir artifacts --npm-dir npm
+      # Trusted publishing: npm accepts this workflow's OIDC token, so no npm secret is stored.
+      # Each of the nine packages names this repository and ci.yml as its trusted publisher.
       - name: Publish to npm
-        if: env.NODE_AUTH_TOKEN != ''
         run: |
+          package="$(node -p 'const p = require("./package.json"); `${p.name}@${p.version}`')"
+          if [ -n "$(npm view "$package" version 2>/dev/null)" ]; then
+            echo "$package is already on npm"
+            exit 0
+          fi
           bunx napi prepublish -t npm --no-gh-release
           npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

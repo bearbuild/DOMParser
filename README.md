@@ -47,9 +47,8 @@ The same need shows up anywhere a model works with markup:
 bun add @bearbuild/domparser    # or: npm install @bearbuild/domparser
 ```
 
-It is not on npm yet. Prebuilt binaries for Linux (glibc and musl), macOS and Windows, on x64
-and arm64, are attached to the [GitHub releases](https://github.com/bearbuild/DOMParser/releases).
-Once published, the right one is picked at install time and nothing is compiled.
+There are prebuilt binaries for Linux (glibc and musl), macOS and Windows, on x64 and arm64. The
+right one is picked at install time and nothing is compiled.
 
 To make the interfaces global, as they are in a browser:
 
