@@ -1,6 +1,6 @@
 [package]
 name = "domparser-core"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 license = "MIT"
 description = "An arena DOM with XML and HTML parsing, serialization, CSS selectors and XPath 1.0"
